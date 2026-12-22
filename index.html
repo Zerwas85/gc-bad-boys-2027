@@ -6,477 +6,124 @@
   <title>GC Bad Boys – Paintball Planung 2027</title>
   <style>
     :root {
-      --bg: #0b0b0d;
-      --panel: #151519;
-      --panel-2: #1e1e24;
-      --border: #3a151b;
-      --red: #c81e2b;
-      --red-bright: #e62e3d;
+      --bg: #0c0c0e;
+      --card: #16161a;
+      --card-2: #1e1e24;
+      --line: #2d2d37;
       --text: #f3f3f6;
-      --muted: #a5a5b2;
-      --ok: #2e8b57;
-      --warn: #b8860b;
-      --no: #8b1e24;
+      --muted: #a2a2b0;
+      --red: #d62828;
+      --red-dark: #8f1414;
+      --green: #2ea043;
+      --amber: #d29922;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #280b10 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, #240909 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
+      padding: 16px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
     header {
-      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-      background: linear-gradient(135deg, #1a090c, #111115);
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+      background: linear-gradient(135deg, #1b0b0d, #121216);
+      border: 1px solid #44161a;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 16px; }
-    .crest-frame {
-      width: 190px; height: 96px; border: 2px solid var(--red); border-radius: 10px;
-      background: #0d0d10; display: flex; align-items: center; justify-content: center; padding: 4px;
-      flex-shrink: 0;
-    }
-    .crest-frame svg { width: 100%; height: 100%; object-fit: contain; }
-    h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.04em; text-transform: uppercase; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      background: var(--panel-2); color: var(--text); border: 1px solid #3a3a46;
-      border-radius: 8px; padding: 9px 13px; font-weight: 600; cursor: pointer;
-    }
-    button:hover { border-color: var(--red-bright); }
-    button.primary { background: var(--red); border-color: var(--red-bright); }
-    button.active { background: var(--red); border-color: #fff; }
-    button.ok.active { background: var(--ok); }
-    button.warn.active { background: var(--warn); color: #111; }
-    button.no.active { background: var(--no); }
-
-    .who-strip {
-      margin-top: 14px; background: var(--panel); border: 1px solid var(--red);
-      border-radius: 14px; padding: 14px 16px;
-    }
-    .who-strip-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; }
-    .who-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-
-    .online-bar {
-      margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px;
-    }
-    .online-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      user-select: none;
-    }
-    .online-name { font-weight: 700; color: #ff6b76; }
-    .online-time { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-
-    .card {
-      margin-top: 16px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
-    }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .event-item {
-      border: 1px solid #2b2b35; background: #111115; border-radius: 12px;
-      padding: 14px; margin-bottom: 12px;
-    }
-    .event-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .badge {
-      display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;
-      background: #2a1216; border: 1px solid var(--red); color: #ff9aa2;
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
     }
-    .badge.open { background: #11261a; border-color: var(--ok); color: #8ff0b4; }
-    .badge.locked { background: #26262e; border-color: #666; color: #ccc; }
-    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 10px 0; }
-    .votes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
-    .vote-pill { background: var(--panel-2); border-radius: 8px; padding: 5px 9px; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.84);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    h1 { margin: 10px 0 4px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
-    .modal-backdrop.show { display: flex; }
-    .modal {
-      width: 100%; max-width: 460px; background: var(--panel); border: 2px solid var(--red);
-      border-radius: 14px; padding: 20px;
+    .status { font-size: 13px; color: var(--muted); }
+    .status strong { color: var(--text); }
+    button, select, input {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 12px;
     }
-    input[type="date"], input[type="password"] {
-      background: #0d0d10; color: var(--text); border: 1px solid #444; border-radius: 8px; padding: 8px 10px;
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--red); }
+    button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    button.primary:hover { background: var(--red-dark); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .msg { font-size: 0.85rem; color: #9ae6b4; margin-top: 8px; }
-    .err { font-size: 0.85rem; color: #ff808b; margin-top: 8px; }
+    .event-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .event-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .event-meta { color: var(--muted); font-size: 13px; }
+    .votes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+    }
+    .pill.yes { border-color: var(--green); color: #7ee787; }
+    .pill.maybe { border-color: var(--amber); color: #e3b341; }
+    .pill.no { border-color: #6e3b3b; color: #f88; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .admin-box { display: none; margin-top: 12px; }
+    .admin-box.open { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .danger { background: transparent; color: #ff8a8a; border-color: #662727; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand">
-        <div class="crest-frame" aria-label="GC Bad Boys Wappen">
-          <svg viewBox="0 0 340 160" preserveAspectRatio="xMidYMid meet">
-            <path d="M22 14 H318 V82 C318 126 170 153 170 153 C170 153 22 126 22 82 Z" fill="#18080b" stroke="#d62839" stroke-width="6"/>
-            <text x="170" y="64" text-anchor="middle" fill="#ffffff" font-size="29" font-weight="800">GC BAD BOYS</text>
-            <text x="170" y="104" text-anchor="middle" fill="#ff5c6a" font-size="18" font-weight="700">SINCE 2014</text>
-          </svg>
-        </div>
-        <div>
-          <h1>Paintball Planung 2027</h1>
-          <div class="sub">
-            <span id="syncStatus">Sync: Lokal + Tab-Live</span> · Aktiver Spieler: <strong id="currentUserLabel">Bitte wählen</strong>
-          </div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button id="adminToggleBtn" type="button" class="primary">Chef-Modus</button>
-      </div>
+      <span class="badge">GC Bad Boys · Seit 2014</span>
+      <h1>Paintball Planung 2027</h1>
+      <p class="sub">Gemeinsamer Spielplan für Zerwas, Junior, Phil, Chantal und Chris</p>
     </header>
 
-    <section class="who-strip" id="whoStrip">
-      <div class="who-strip-title">Wer bist du? (Klicke deinen Namen – speichert deinen letzten Zugriff)</div>
-      <div class="who-buttons" id="whoButtons"></div>
-    </section>
-
-    <section class="online-bar" id="onlineBar" aria-label="Zuletzt online"></section>
-
-    <section class="card">
-      <h2>Neuen Termin vorschlagen</h2>
-      <div class="row">
-        <input id="newDate" type="date" />
-      </div>
-      <div class="field-grid" id="newFieldButtons"></div>
-      <div class="row" style="margin-top: 8px;">
-        <button id="proposeBtn" type="button" class="primary">Termin vorschlagen</button>
-        <span id="proposeMsg" class="msg"></span>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Spieltage 2027</h2>
-      <div id="eventsList"></div>
-    </section>
-
-    <section class="card" id="adminPanel" style="display:none;">
-      <h2>Chef-Modus (Zerwas)</h2>
-      <div class="row">
-        <input id="oldPass" type="password" placeholder="Aktuelles Passwort" />
-        <input id="newPass" type="password" placeholder="Neues Passwort" />
-        <button id="changePassBtn" type="button" class="primary">Passwort ändern</button>
-      </div>
-      <div id="adminMsg" class="msg"></div>
-    </section>
-  </div>
-
-  <div class="modal-backdrop" id="loginModal">
-    <div class="modal">
-      <h2 style="margin:0 0 6px;">Chef-Modus entsperren</h2>
-      <div class="sub">Start-Passwort: 2027</div>
-      <div class="row" style="margin-top:12px;">
-        <input id="loginPass" type="password" placeholder="Passwort eingeben" />
-        <button id="loginConfirmBtn" type="button" class="primary">Einloggen</button>
-        <button id="loginCancelBtn" type="button">Abbrechen</button>
-      </div>
-      <div id="loginErr" class="err"></div>
-    </div>
-  </div>
-
-  <script>
-    // Optionaler Platzhalter für echte geräteübergreifende Datenbank (z. B. Supabase/Firebase):
-    const REMOTE_SYNC_URL = "";
-
-    const STORAGE_KEY = "gc_bad_boys_2027_final_v1";
-    const CHANNEL_NAME = "gc_bad_boys_2027_channel";
-    const FIELDS = [
-      "Paintball Löhme",
-      "Camp Heidekrug",
-      "GO Paintball",
-      "Andere (bei WhatsApp klären)"
-    ];
-
-    const defaultState = {
-      players: ["Zerwas", "Junior", "Phil", "Chantal", "Chris"],
-      currentUser: null,
-      lastSeen: {},
-      adminUnlocked: false,
-      password: "2027",
-      selectedDraftField: FIELDS[0],
-      events: [
-        {
-          id: "ev-1",
-          date: "2027-04-17",
-          approved: true,
-          locked: false,
-          attendance: {},
-          fieldVotes: {}
-        }
-      ]
-    };
-
-    function cloneDefault() {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
-        return { ...cloneDefault(), ...JSON.parse(raw) };
-      } catch {
-        return cloneDefault();
-      }
-    }
-
-    let state = loadState();
-    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
-
-    function saveState(broadcast = true) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      if (broadcast && channel) {
-        try { channel.postMessage({ type: "state_update", state }); } catch {}
-      }
-    }
-
-    if (channel) {
-      channel.onmessage = (ev) => {
-        if (ev.data && ev.data.type === "state_update" && ev.data.state) {
-          state = { ...cloneDefault(), ...ev.data.state };
-          render();
-        }
-      };
-    }
-
-    function nowFormatted() {
-      const d = new Date();
-      return d.toLocaleDateString("de-DE") + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
-    }
-
-    function touchUser(name) {
-      if (!name) return;
-      state.currentUser = name;
-      state.lastSeen[name] = nowFormatted();
-      saveState(true);
-    }
-
-    function renderWhoButtons() {
-      const box = document.getElementById("whoButtons");
-      box.innerHTML = "";
-      state.players.forEach(name => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = name;
-        if (state.currentUser === name) btn.classList.add("active");
-        btn.onclick = () => {
-          touchUser(name);
-          render();
-        };
-        box.appendChild(btn);
-      });
-    }
-
-    function renderOnlineBar() {
-      const bar = document.getElementById("onlineBar");
-      bar.innerHTML = "";
-      state.players.forEach(name => {
-        const card = document.createElement("div");
-        card.className = "online-card";
-        const last = state.lastSeen[name] || "Noch nie online";
-        card.innerHTML = `<div class="online-name">${name}</div><div class="online-time">Zuletzt online: ${last}</div>`;
-        bar.appendChild(card);
-      });
-    }
-
-    function renderDraftFields() {
-      const box = document.getElementById("newFieldButtons");
-      box.innerHTML = "";
-      FIELDS.forEach(field => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = field;
-        if (state.selectedDraftField === field) btn.classList.add("active");
-        btn.onclick = () => {
-          state.selectedDraftField = field;
-          saveState(true);
-          renderDraftFields();
-        };
-        box.appendChild(btn);
-      });
-    }
-
-    function renderEvents() {
-      const list = document.getElementById("eventsList");
-      list.innerHTML = "";
-      const user = state.currentUser;
-
-      state.events.forEach(ev => {
-        const div = document.createElement("div");
-        div.className = "event-item";
-
-        const statusBadge = ev.locked
-          ? `<span class="badge locked">Gesperrt</span>`
-          : ev.approved
-            ? `<span class="badge open">Freigegeben</span>`
-            : `<span class="badge">Wartet auf Freigabe</span>`;
-
-        const myAtt = user ? (ev.attendance[user] || "") : "";
-        const myField = user ? (ev.fieldVotes[user] || "") : "";
-
-        div.innerHTML = `
-          <div class="event-head">
-            <div><strong>Termin:</strong> ${ev.date} ${statusBadge}</div>
-            <div class="row" data-admin-actions="${ev.id}"></div>
-          </div>
-          <div class="row">
-            <button type="button" class="ok ${myAtt === "Dabei" ? "active" : ""}" data-att="Dabei">Dabei</button>
-            <button type="button" class="warn ${myAtt === "Unsicher" ? "active" : ""}" data-att="Unsicher">Unsicher</button>
-            <button type="button" class="no ${myAtt === "Raus" ? "active" : ""}" data-att="Raus">Raus</button>
-          </div>
-          <div class="field-grid" data-fields="${ev.id}"></div>
-          <div class="votes" data-votes="${ev.id}"></div>
-        `;
-
-        div.querySelectorAll("[data-att]").forEach(btn => {
-          btn.disabled = ev.locked;
-          btn.onclick = () => {
-            if (!state.currentUser) return alert("Bitte oben zuerst deinen Namen wählen.");
-            ev.attendance[state.currentUser] = btn.dataset.att;
-            touchUser(state.currentUser);
-            render();
-          };
-        });
-
-        const fGrid = div.querySelector(`[data-fields="${ev.id}"]`);
-        FIELDS.forEach(field => {
-          const fBtn = document.createElement("button");
-          fBtn.type = "button";
-          fBtn.textContent = field;
-          fBtn.disabled = ev.locked;
-          if (myField === field) fBtn.classList.add("active");
-          fBtn.onclick = () => {
-            if (!state.currentUser) return alert("Bitte oben zuerst deinen Namen wählen.");
-            ev.fieldVotes[state.currentUser] = field;
-            touchUser(state.currentUser);
-            render();
-          };
-          fGrid.appendChild(fBtn);
-        });
-
-        const votesBox = div.querySelector(`[data-votes="${ev.id}"]`);
-        const attSummary = state.players.map(p => `${p}: ${ev.attendance[p] || "–"}`).join(" · ");
-        votesBox.innerHTML = `<div class="vote-pill">${attSummary}</div>`;
-        FIELDS.forEach(f => {
-          const count = Object.values(ev.fieldVotes).filter(v => v === f).length;
-          votesBox.innerHTML += `<div class="vote-pill">${f}: <strong>${count}</strong></div>`;
-        });
-
-        const adminBox = div.querySelector(`[data-admin-actions="${ev.id}"]`);
-        if (state.adminUnlocked) {
-          const approveBtn = document.createElement("button");
-          approveBtn.type = "button";
-          approveBtn.textContent = ev.approved ? "Freigegeben" : "Freigeben";
-          approveBtn.onclick = () => { ev.approved = true; saveState(true); render(); };
-
-          const lockBtn = document.createElement("button");
-          lockBtn.type = "button";
-          lockBtn.textContent = ev.locked ? "Entsperren" : "Sperren";
-          lockBtn.onclick = () => { ev.locked = !ev.locked; saveState(true); render(); };
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.textContent = "Löschen";
-          delBtn.onclick = () => {
-            state.events = state.events.filter(x => x.id !== ev.id);
-            saveState(true);
-            render();
-          };
-
-          adminBox.append(approveBtn, lockBtn, delBtn);
-        }
-
-        list.appendChild(div);
-      });
-    }
-
-    function render() {
-      document.getElementById("currentUserLabel").textContent = state.currentUser || "Bitte wählen";
-      document.getElementById("adminPanel").style.display = state.adminUnlocked ? "block" : "none";
-      document.getElementById("adminToggleBtn").textContent = state.adminUnlocked ? "Chef-Modus aktiv" : "Chef-Modus";
-      document.getElementById("syncStatus").textContent = REMOTE_SYNC_URL ? "Sync: Online-DB aktiv" : "Sync: Lokal + Tab-Live";
-      renderWhoButtons();
-      renderOnlineBar();
-      renderDraftFields();
-      renderEvents();
-    }
-
-    document.getElementById("proposeBtn").onclick = () => {
-      if (!state.currentUser) return alert("Bitte oben zuerst deinen Namen wählen.");
-      const dateVal = document.getElementById("newDate").value;
-      if (!dateVal) {
-        document.getElementById("proposeMsg").textContent = "Bitte zuerst ein Datum wählen.";
-        return;
-      }
-      const newEv = {
-        id: "ev-" + Date.now(),
-        date: dateVal,
-        approved: false,
-        locked: false,
-        attendance: { [state.currentUser]: "Dabei" },
-        fieldVotes: { [state.currentUser]: state.selectedDraftField }
-      };
-      state.events.unshift(newEv);
-      touchUser(state.currentUser);
-      document.getElementById("proposeMsg").textContent = "Vorschlag eingetragen (wartet auf Freigabe).";
-      render();
-    };
-
-    document.getElementById("adminToggleBtn").onclick = () => {
-      if (state.adminUnlocked) {
-        state.adminUnlocked = false;
-        saveState(false);
-        render();
-      } else {
-        document.getElementById("loginErr").textContent = "";
-        document.getElementById("loginPass").value = "";
-        document.getElementById("loginModal").classList.add("show");
-      }
-    };
-
-    document.getElementById("loginCancelBtn").onclick = () => {
-      document.getElementById("loginModal").classList.remove("show");
-    };
-
-    document.getElementById("loginConfirmBtn").onclick = () => {
-      const val = document.getElementById("loginPass").value;
-      if (val === state.password) {
-        state.adminUnlocked = true;
-        saveState(false);
-        document.getElementById("loginModal").classList.remove("show");
-        render();
-      } else {
-        document.getElementById("loginErr").textContent = "Falsches Passwort.";
-      }
-    };
-
-    document.getElementById("changePassBtn").onclick = () => {
-      const oldP = document.getElementById("oldPass").value;
-      const newP = document.getElementById("newPass").value.trim();
-      const msg = document.getElementById("adminMsg");
-      if (oldP !== state.password) {
-        msg.className = "err";
-        msg.textContent = "Aktuelles Passwort stimmt nicht.";
-        return;
-      }
-      if (newP.length < 3) {
-        msg.className = "err";
-        msg.textContent = "Neues Passwort bitte mindestens 3 Zeichen lang.";
-        return;
-      }
-      state.password = newP;
-      saveState(false);
-      document.getElementById("oldPass").value = "";
-      document.getElementById("newPass").value = "";
-      msg.className = "msg";
-      msg.textContent = "Passwort erfolgreich geändert.";
-    };
-
-    render();
-  </script>
-</</body>
-</html>
+    <div class="bar">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <label for="playerSelect" class="status"><strong>Wer bist du?</strong></label>
+        <select id="playerSelect">
+          <option value="Zerwas">Zerwas</option>
+          <option value="Junior">Junior</option>
+          <option value="Phil">Phil</option>
+          <option value="Chantal">Chantal</option>
+          <option value="Chris">Chris</option>
+        </select>
+        <button id="refreshBtn
