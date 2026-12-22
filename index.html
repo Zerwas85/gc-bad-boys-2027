@@ -34,7 +34,22 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
     }
+    .banner-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      background: rgba(14, 14, 17, 0.75);
+      padding: 4px;
+      flex: 0 0 auto;
+    }
+    .banner-copy { flex: 1 1 220px; min-width: 0; }
     .badge {
       display: inline-block;
       background: var(--red);
@@ -80,6 +95,7 @@
     button:hover { border-color: var(--yellow); }
     button.primary { background: var(--red); border-color: var(--red); color: #fff; }
     button.primary:hover { background: var(--red-dark); }
+    button.danger { background: rgba(214, 40, 40, 0.14); border-color: var(--red); color: #fca5a5; }
     button.active-vote { outline: 2px solid var(--yellow); border-color: var(--yellow); }
     .card {
       background: var(--card);
@@ -98,6 +114,7 @@
     }
     .ev-title { margin: 0; font-size: 17px; }
     .ev-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .ev-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .countdown-pill {
       font-size: 12px;
       font-weight: 700;
@@ -190,10 +207,18 @@
 <body>
   <div class="wrap">
     <div class="banner">
-      <span class="badge">GC Bad Boys · Seit 2014</span>
-      <span class="badge badge-y">Saison 2027</span>
-      <h1>Paintball Planung 2027</h1>
-      <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris – dauerhaft gespeichert</p>
+      <img
+        src="gc-bad-boys-logo.png"
+        alt="GC Bad Boys Logo"
+        class="banner-logo"
+        onerror="this.style.display='none'"
+      />
+      <div class="banner-copy">
+        <span class="badge">GC Bad Boys · Seit 2014</span>
+        <span class="badge badge-y">Saison 2027</span>
+        <h1>Paintball Planung 2027</h1>
+        <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
+      </div>
     </div>
 
     <div class="bar">
@@ -217,7 +242,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <div>
           <strong>Terminverwaltung</strong>
-          <div class="hint">Neuen Spieltag anlegen oder Zugangscode ändern (alte Spieltage bleiben dauerhaft erhalten)</div>
+          <div class="hint">Neuen Spieltag anlegen, Einträge löschen oder Zugangscode ändern</div>
         </div>
         <button id="toggleAdminBtn" type="button">Freischalten</button>
       </div>
@@ -295,7 +320,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         const rec = json.record || {};
-        if (Array.isArray(rec.events) && rec.events.length > 0) {
+        if (Array.isArray(rec.events)) {
           state = {
             passcode: rec.passcode || "2027",
             events: rec.events
@@ -378,196 +403,4 @@
 
     function ampelMeta(status) {
       if (status === "green") return { cls: "ampel-green", label: "✓ Steht fest / geplant" };
-      if (status === "yellow") return { cls: "ampel-yellow", label: "◐ In Zustellung / Kleinigkeiten offen" };
-      return { cls: "ampel-red", label: "● In Besprechung" };
-    }
-
-    function render() {
-      const activePlayer = playerSelect.value;
-      eventsList.innerHTML = "";
-
-      state.events.forEach(function (ev) {
-        ev.entries = ev.entries || {};
-        const am = ampelMeta(ev.status);
-        const cd = getCountdownMeta(ev.date);
-
-        const card = document.createElement("div");
-        card.className = "card";
-
-        let html =
-          '<div class="ev-head">' +
-            '<div>' +
-              '<h2 class="ev-title">' + esc(ev.title || "Spieltag") + '</h2>' +
-              '<div class="ev-meta">' + esc(formatGermanDate(ev.date)) + " · " + esc(ev.mode || "Paintball") + '</div>' +
-            '</div>' +
-            (cd.text ? '<span class="countdown-pill' + (cd.done ? " done" : "") + '" data-countdown-date="' + esc(ev.date) + '">' + esc(cd.text) + '</span>' : "") +
-          '</div>';
-
-        PLAYERS.forEach(function (p) {
-          const entry = ev.entries[p] || { vote: "", field: "", need: "", equip: "" };
-          const canEdit = unlocked || p === activePlayer;
-
-          const voteLabel =
-            entry.vote === "yes" ? "✓ Dabei" :
-            entry.vote === "maybe" ? "? Vielleicht" :
-            entry.vote === "no" ? "✕ Raus" : "– Offen";
-          const voteCls =
-            entry.vote === "yes" ? "ok" :
-            entry.vote === "maybe" ? "warn" :
-            entry.vote === "no" ? "off" : "";
-
-          const needLabel =
-            entry.need === "paint" ? "✓ Brauche eine Kiste Paint" :
-            entry.need === "ride" ? "✓ Suche Mitfahrt" :
-            entry.need === "equip" ? "✓ Benötige Equipment" :
-            entry.need === "ready" ? "✓ Alles klar" : "– Bedarf offen";
-
-          const fieldOptions = ['<option value="">Feld wählen…</option>'].concat(
-            FIELDS.map(function (f) {
-              return '<option value="' + esc(f) + '"' + (entry.field === f ? " selected" : "") + ">" + esc(f) + "</option>";
-            })
-          ).join("");
-
-          html +=
-            '<div class="player-row">' +
-              '<div class="player-top">' +
-                '<span class="player-name">' + esc(p) + '</span>' +
-                '<div class="checks">' +
-                  '<span class="tag ' + voteCls + '">' + voteLabel + '</span>' +
-                  '<span class="tag">' + (entry.field ? "✓ " + esc(entry.field) : "– Feld offen") + '</span>' +
-                  '<span class="tag">' + esc(needLabel) + (entry.equip ? " (" + esc(entry.equip) + ")" : "") + '</span>' +
-                '</div>' +
-              '</div>' +
-              (canEdit ? (
-                '<div class="controls">' +
-                  '<div class="btn-row">' +
-                    '<button type="button" class="' + (entry.vote === "yes" ? "active-vote" : "") + '" data-ev="' + ev.id + '" data-p="' + p + '" data-vote="yes">Dabei</button>' +
-                    '<button type="button" class="' + (entry.vote === "maybe" ? "active-vote" : "") + '" data-ev="' + ev.id + '" data-p="' + p + '" data-vote="maybe">Vielleicht</button>' +
-                    '<button type="button" class="' + (entry.vote === "no" ? "active-vote" : "") + '" data-ev="' + ev.id + '" data-p="' + p + '" data-vote="no">Raus</button>' +
-                  '</div>' +
-                  '<div class="field-row">' +
-                    '<select data-ev="' + ev.id + '" data-p="' + p + '" data-kind="field">' + fieldOptions + '</select>' +
-                    '<select data-ev="' + ev.id + '" data-p="' + p + '" data-kind="need">' +
-                      '<option value="">Bedarf wählen…</option>' +
-                      '<option value="ready"' + (entry.need === "ready" ? " selected" : "") + '>Alles klar</option>' +
-                      '<option value="paint"' + (entry.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option>' +
-                      '<option value="ride"' + (entry.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option>' +
-                      '<option value="equip"' + (entry.need === "equip" ? " selected" : "") + '>Benötige Equipment</option>' +
-                    '</select>' +
-                    '<input type="text" placeholder="Equipment-Info (optional)" value="' + esc(entry.equip) + '" data-ev="' + ev.id + '" data-p="' + p + '" data-kind="equip" />' +
-                  '</div>' +
-                '</div>'
-              ) : "") +
-            '</div>';
-        });
-
-        html +=
-          '<div class="ampel-footer">' +
-            '<div>' +
-              '<span class="ampel-pill ' + am.cls + '">' + am.label + '</span>' +
-              '<span class="hint" style="margin-left:8px;">Termin-Ampel für alle sichtbar</span>' +
-            '</div>' +
-            (unlocked ? (
-              '<div class="ampel-controls">' +
-                '<button type="button" data-ampel="' + ev.id + '" data-val="red">Rot</button>' +
-                '<button type="button" data-ampel="' + ev.id + '" data-val="yellow">Gelb</button>' +
-                '<button type="button" data-ampel="' + ev.id + '" data-val="green">Grün</button>' +
-              '</div>'
-            ) : "") +
-          '</div>';
-
-        card.innerHTML = html;
-        eventsList.appendChild(card);
-      });
-
-      eventsList.querySelectorAll("button[data-vote]").forEach(function (btn) {
-        btn.addEventListener("click", async function () {
-          const ev = state.events.find(function (x) { return x.id === btn.dataset.ev; });
-          if (!ev) return;
-          ev.entries[btn.dataset.p] = ev.entries[btn.dataset.p] || { vote: "", field: "", need: "", equip: "" };
-          ev.entries[btn.dataset.p].vote = btn.dataset.vote;
-          render();
-          await saveRemote();
-        });
-      });
-
-      eventsList.querySelectorAll("select[data-kind], input[data-kind]").forEach(function (el) {
-        el.addEventListener("change", async function () {
-          const ev = state.events.find(function (x) { return x.id === el.dataset.ev; });
-          if (!ev) return;
-          ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", field: "", need: "", equip: "" };
-          ev.entries[el.dataset.p][el.dataset.kind] = el.value.trim();
-          render();
-          await saveRemote();
-        });
-      });
-
-      eventsList.querySelectorAll("button[data-ampel]").forEach(function (btn) {
-        btn.addEventListener("click", async function () {
-          if (!unlocked) return;
-          const ev = state.events.find(function (x) { return x.id === btn.dataset.ev; });
-          if (!ev) return;
-          ev.status = btn.dataset.val;
-          render();
-          await saveRemote();
-        });
-      });
-    }
-
-    document.getElementById("refreshBtn").addEventListener("click", loadRemote);
-
-    document.getElementById("toggleAdminBtn").addEventListener("click", function () {
-      if (unlocked) return;
-      const code = prompt("Zugangscode eingeben:");
-      if (code === state.passcode) {
-        unlocked = true;
-        document.getElementById("adminBox").classList.add("open");
-        render();
-      } else if (code !== null) {
-        alert("Falscher Code.");
-      }
-    });
-
-    document.getElementById("addEventBtn").addEventListener("click", async function () {
-      if (!unlocked) return;
-      const date = document.getElementById("evDate").value;
-      const title = document.getElementById("evTitle").value.trim();
-      const mode = document.getElementById("evMode").value.trim() || "Paintball";
-      if (!date || !title) {
-        alert("Bitte Datum und Titel ausfüllen.");
-        return;
-      }
-      state.events.push({
-        id: "ev-" + Date.now(),
-        date: date,
-        title: title,
-        mode: mode,
-        status: "red",
-        entries: {}
-      });
-      document.getElementById("evTitle").value = "";
-      document.getElementById("evMode").value = "";
-      render();
-      await saveRemote();
-    });
-
-    document.getElementById("savePassBtn").addEventListener("click", async function () {
-      if (!unlocked) return;
-      const nextCode = document.getElementById("newPassInput").value.trim();
-      if (nextCode.length < 4) {
-        alert("Bitte mindestens 4 Zeichen wählen.");
-        return;
-      }
-      state.passcode = nextCode;
-      document.getElementById("newPassInput").value = "";
-      await saveRemote();
-      alert("Zugangscode aktualisiert.");
-    });
-
-    render();
-    loadRemote();
-    setInterval(updateCountdowns, 1000);
-    setInterval(loadRemote, 30000);
-  </script>
-</body>
-</html>
+      if (status === "yellow") return { cls
