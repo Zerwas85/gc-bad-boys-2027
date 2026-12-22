@@ -169,4 +169,62 @@
           <div class="backup-row">
             <button id="exportJsonBtn" type="button">Backup exportieren (JSON)</button>
             <button id="importJsonBtn" type="button">Backup wiederherstellen</button>
-            <input id
+            <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <div class="ampel-footer">
+            <input id="newPassInput" type="password" placeholder="Neuer Zugangscode" />
+            <button id="savePassBtn" type="button">Code speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BIN_ID = "6b2ad5f527a63f3294d4aa26";
+      var MASTER_KEY = "$2a$10$I3z1PA8vQIh.MFOud1LGuuWbbNO2CntRg0cLLxyqOFHTvJIVp0s82";
+      var BIN_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
+      var PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
+      var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
+      var STORAGE_KEY = "gbb_2027_cache";
+      var PLAYER_KEY = "gbb_2027_player";
+      var SEEN_COOLDOWN_MS = 5 * 60 * 1000;
+
+      var state = {
+        passcode: "2027",
+        lastSeen: {},
+        events: [
+          {
+            id: "ev-2027-03-27",
+            date: "2027-03-27",
+            title: "Spieltag März 2027",
+            mode: "MagFed / Woodland",
+            status: "red",
+            entries: {}
+          }
+        ]
+      };
+      var activePlayer = "";
+      var unlocked = false;
+      var isEditingEquip = false;
+      var pendingRemoteState = null;
+
+      try {
+        var cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          var p = JSON.parse(cached);
+          if (p && Array.isArray(p.events)) {
+            state = p;
+            state.lastSeen = (p.lastSeen && typeof p.lastSeen === "object") ? p.lastSeen : {};
+          }
+        }
+        var savedPlayer = localStorage.getItem(PLAYER_KEY) || "";
+        if (PLAYERS.indexOf(savedPlayer) !== -1) activePlayer = savedPlayer;
+      } catch (e) {}
+
+      var identityGate = document.getElementById("identityGate");
+      var gateGrid = document.getElementById("gateGrid");
+      var mainApp = document.getElementById("mainApp");
+      var activePlayerLabel = document.getElementById("activePlayerLabel");
+      var eventsList = document.getElementById("eventsList
