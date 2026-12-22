@@ -126,4 +126,211 @@
           <option value="Chantal">Chantal</option>
           <option value="Chris">Chris</option>
         </select>
-        <button id="refreshBtn
+        <button id="refreshBtn" type="button">Jetzt abgleichen</button>
+      </div>
+      <div class="status" id="syncStatus">Verbinde mit Datenbank…</div>
+    </div>
+
+    <div id="eventsList"></div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong>Chef-Bereich (Neuer Termin)</strong>
+          <div class="hint">Für neue Spieltage oder Felder (Code: <code>2027</code>)</div>
+        </div>
+        <button id="toggleAdminBtn" type="button">Freischalten</button>
+      </div>
+
+      <div class="admin-box" id="adminBox">
+        <div class="grid" style="margin-bottom:10px;">
+          <input id="evDate" type="date" />
+          <input id="evField" type="text" placeholder="Feld / Ort (z. B. Paintball Löhme)" />
+          <input id="evMode" type="text" placeholder="Modus (z. B. MagFed / Szenario)" />
+        </div>
+        <button class="primary" id="addEventBtn" type="button">Termin hinzufügen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BIN_ID = "6b2ad5f527a63f3294d4aa26";
+    const MASTER_KEY = "$2a$10$I3z1PA8vQIh.MFOud1LGuuWbbNO2CntRg0cLLxyqOFHTvJIVp0s82";
+    const BIN_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
+
+    const PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
+    const DEFAULT_DATA = {
+      events: [
+        { id: "ev-1", date: "2027-04-17", field: "Paintball Löhme", mode: "MagFed / Woodland", votes: {} },
+        { id: "ev-2", date: "2027-06-19", field: "Camp Heidekrug", mode: "Szenario", votes: {} },
+        { id: "ev-3", date: "2027-09-11", field: "Go Paintball", mode: "Tages-Event", votes: {} }
+      ]
+    };
+
+    function cloneData() {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    let state = cloneData();
+    let adminUnlocked = false;
+
+    const playerSelect = document.getElementById("playerSelect");
+    const eventsList = document.getElementById("eventsList");
+    const syncStatus = document.getElementById("syncStatus");
+
+    try {
+      const savedPlayer = localStorage.getItem("gbb_player");
+      if (savedPlayer) playerSelect.value = savedPlayer;
+    } catch (e) {}
+
+    playerSelect.addEventListener("change", () => {
+      try { localStorage.setItem("gbb_player", playerSelect.value); } catch (e) {}
+      render();
+    });
+
+    function setStatus(text, ok) {
+      if (ok === undefined) ok = true;
+      syncStatus.innerHTML = 'Stand: <strong style="color:' + (ok ? "#7ee787" : "#f88") + '">' + text + "</strong>";
+    }
+
+    async function loadRemote() {
+      setStatus("wird geladen…");
+      try {
+        const res = await fetch(BIN_URL + "/latest", {
+          headers: { "X-Master-Key": MASTER_KEY }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const record = json.record || {};
+        if (Array.isArray(record.events) && record.events.length > 0) {
+          state = { events: record.events };
+        } else {
+          state = cloneData();
+          await saveRemote();
+        }
+        setStatus("live synchron");
+      } catch (err) {
+        setStatus("Lokal / Verbindung prüfen", false);
+      }
+      render();
+    }
+
+    async function saveRemote() {
+      setStatus("speichert…");
+      try {
+        const res = await fetch(BIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setStatus("live gespeichert");
+      } catch (err) {
+        setStatus("Speichern fehlgeschlagen", false);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    function render() {
+      const me = playerSelect.value;
+      eventsList.innerHTML = "";
+
+      state.events.forEach(function (ev) {
+        const votes = ev.votes || {};
+        const yes = PLAYERS.filter(function (p) { return votes[p] === "yes"; });
+        const maybe = PLAYERS.filter(function (p) { return votes[p] === "maybe"; });
+        const no = PLAYERS.filter(function (p) { return votes[p] === "no"; });
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="event-top">' +
+            '<div>' +
+              '<h2 class="event-title">' + escapeHtml(ev.field || "Termin") + '</h2>' +
+              '<div class="event-meta">' + escapeHtml(ev.date || "") + " · " + escapeHtml(ev.mode || "Paintball") + '</div>' +
+            '</div>' +
+            '<div class="pill yes">Dabei: ' + yes.length + " / " + PLAYERS.length + '</div>' +
+          '</div>' +
+          '<div class="votes">' +
+            '<span class="pill yes">Dabei: ' + (yes.length ? yes.join(", ") : "–") + '</span>' +
+            '<span class="pill maybe">Vielleicht: ' + (maybe.length ? maybe.join(", ") : "–") + '</span>' +
+            '<span class="pill no">Raus: ' + (no.length ? no.join(", ") : "–") + '</span>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<button type="button" data-id="' + ev.id + '" data-v="yes">Bin dabei (' + me + ')</button>' +
+            '<button type="button" data-id="' + ev.id + '" data-v="maybe">Vielleicht</button>' +
+            '<button type="button" data-id="' + ev.id + '" data-v="no">Raus</button>' +
+            (adminUnlocked ? '<button type="button" class="danger" data-del="' + ev.id + '">Löschen</button>' : "") +
+          '</div>';
+        eventsList.appendChild(card);
+      });
+
+      eventsList.querySelectorAll("button[data-v]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const ev = state.events.find(function (x) { return x.id === btn.dataset.id; });
+          if (!ev) return;
+          ev.votes = ev.votes || {};
+          ev.votes[playerSelect.value] = btn.dataset.v;
+          render();
+          await saveRemote();
+        });
+      });
+
+      eventsList.querySelectorAll("button[data-del]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          state.events = state.events.filter(function (x) { return x.id !== btn.dataset.del; });
+          render();
+          await saveRemote();
+        });
+      });
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadRemote);
+
+    document.getElementById("toggleAdminBtn").addEventListener("click", function () {
+      if (adminUnlocked) return;
+      const code = prompt("Chef-Code eingeben:");
+      if (code === "2027") {
+        adminUnlocked = true;
+        document.getElementById("adminBox").classList.add("open");
+        render();
+      } else if (code !== null) {
+        alert("Falscher Code.");
+      }
+    });
+
+    document.getElementById("addEventBtn").addEventListener("click", async function () {
+      const date = document.getElementById("evDate").value;
+      const field = document.getElementById("evField").value.trim();
+      const mode = document.getElementById("evMode").value.trim() || "Paintball";
+      if (!date || !field) {
+        alert("Bitte Datum und Feld/Ort ausfüllen.");
+        return;
+      }
+      state.events.push({
+        id: "ev-" + Date.now(),
+        date: date,
+        field: field,
+        mode: mode,
+        votes: {}
+      });
+      document.getElementById("evField").value = "";
+      document.getElementById("evMode").value = "";
+      render();
+      await saveRemote();
+    });
+
+    render();
+    loadRemote();
+    setInterval(loadRemote, 30000);
+  </script>
+</body>
+</html>
