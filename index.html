@@ -233,7 +233,7 @@
         </select>
         <button id="refreshBtn" type="button">Abgleichen</button>
       </div>
-      <div class="status" id="syncStatus">Verbinde…</div>
+      <div class="status" id="syncStatus">Bereit</div>
     </div>
 
     <div id="eventsList"></div>
@@ -325,17 +325,28 @@
       });
     }
 
+    function withTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise(function (_, reject) {
+          setTimeout(function () { reject(new Error("timeout")); }, ms);
+        })
+      ]);
+    }
+
     async function loadRemote() {
       setStatus("lädt…");
       try {
-        const res = await fetch(BIN_URL + "/latest?t=" + Date.now(), {
-          cache: "no-store",
-          headers: { "X-Master-Key": MASTER_KEY }
-        });
+        const res = await withTimeout(
+          fetch(BIN_URL + "/latest", {
+            headers: { "X-Master-Key": MASTER_KEY }
+          }),
+          8000
+        );
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        const rec = (json && json.record) ? json.record : {};
-        if (Array.isArray(rec.events)) {
+        const rec = (json && json.record) ? json.record : null;
+        if (rec && Array.isArray(rec.events)) {
           state = {
             passcode: String(rec.passcode || "2027"),
             events: normalizeEvents(rec.events)
@@ -354,14 +365,17 @@
     async function saveRemote() {
       setStatus("speichert…");
       try {
-        const res = await fetch(BIN_URL, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Master-Key": MASTER_KEY
-          },
-          body: JSON.stringify(state)
-        });
+        const res = await withTimeout(
+          fetch(BIN_URL, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Master-Key": MASTER_KEY
+            },
+            body: JSON.stringify(state)
+          }),
+          8000
+        );
         if (!res.ok) throw new Error("HTTP " + res.status);
         setStatus("live gespeichert");
       } catch (err) {
@@ -423,66 +437,75 @@
     }
 
     function render() {
-      const activePlayer = playerSelect.value;
-      eventsList.innerHTML = "";
+      try {
+        const activePlayer = playerSelect.value;
+        eventsList.innerHTML = "";
 
-      if (!Array.isArray(state.events) || state.events.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "card";
-        empty.innerHTML = '<div class="hint">Aktuell ist kein Spieltag eingetragen. Unten unter „Terminverwaltung“ kannst du einen neuen anlegen.</div>';
-        eventsList.appendChild(empty);
-        return;
-      }
+        if (!Array.isArray(state.events) || state.events.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "card";
+          empty.innerHTML = '<div class="hint">Aktuell ist kein Spieltag eingetragen. Unten unter „Terminverwaltung“ kannst du einen neuen anlegen.</div>';
+          eventsList.appendChild(empty);
+          return;
+        }
 
-      state.events.forEach(function (ev) {
-        ev.entries = ev.entries || {};
-        const am = ampelMeta(ev.status);
-        const cd = getCountdownMeta(ev.date);
+        state.events.forEach(function (ev) {
+          ev.entries = ev.entries || {};
+          const am = ampelMeta(ev.status);
+          const cd = getCountdownMeta(ev.date);
 
-        const card = document.createElement("div");
-        card.className = "card";
+          const card = document.createElement("div");
+          card.className = "card";
 
-        let html =
-          '<div class="ev-head">' +
-            '<div>' +
-              '<h2 class="ev-title">' + esc(ev.title || "Spieltag") + '</h2>' +
-              '<div class="ev-meta">' + esc(formatGermanDate(ev.date)) + " · " + esc(ev.mode || "Paintball") + '</div>' +
-            '</div>' +
-            '<div class="ev-right">' +
-              (cd.text ? '<span class="countdown-pill' + (cd.done ? " done" : "") + '" data-countdown-date="' + esc(ev.date) + '">' + esc(cd.text) + '</span>' : "") +
-              (unlocked ? '<button type="button" class="danger" data-del-ev="' + esc(ev.id) + '">Löschen</button>' : "") +
-            '</div>' +
-          '</div>';
+          let html =
+            '<div class="ev-head">' +
+              '<div>' +
+                '<h2 class="ev-title">' + esc(ev.title || "Spieltag") + '</h2>' +
+                '<div class="ev-meta">' + esc(formatGermanDate(ev.date)) + " · " + esc(ev.mode || "Paintball") + '</div>' +
+              '</div>' +
+              '<div class="ev-right">' +
+                (cd.text ? '<span class="countdown-pill' + (cd.done ? " done" : "") + '" data-countdown-date="' + esc(ev.date) + '">' + esc(cd.text) + '</span>' : "") +
+                (unlocked ? '<button type="button" class="danger" data-del-ev="' + esc(ev.id) + '">Löschen</button>' : "") +
+              '</div>' +
+            '</div>';
 
-        PLAYERS.forEach(function (p) {
-          const entry = ev.entries[p] || { vote: "", field: "", need: "", equip: "" };
-          const canEdit = unlocked || p === activePlayer;
+          PLAYERS.forEach(function (p) {
+            const entry = ev.entries[p] || { vote: "", field: "", need: "", equip: "" };
+            const canEdit = unlocked || p === activePlayer;
 
-          const voteLabel =
-            entry.vote === "yes" ? "✓ Dabei" :
-            entry.vote === "maybe" ? "? Vielleicht" :
-            entry.vote === "no" ? "✕ Raus" : "– Offen";
-          const voteCls =
-            entry.vote === "yes" ? "ok" :
-            entry.vote === "maybe" ? "warn" :
-            entry.vote === "no" ? "off" : "";
+            const voteLabel =
+              entry.vote === "yes" ? "✓ Dabei" :
+              entry.vote === "maybe" ? "? Vielleicht" :
+              entry.vote === "no" ? "✕ Raus" : "– Offen";
+            const voteCls =
+              entry.vote === "yes" ? "ok" :
+              entry.vote === "maybe" ? "warn" :
+              entry.vote === "no" ? "off" : "";
 
-          const needLabel =
-            entry.need === "paint" ? "✓ Brauche eine Kiste Paint" :
-            entry.need === "ride" ? "✓ Suche Mitfahrt" :
-            entry.need === "equip" ? "✓ Benötige Equipment" :
-            entry.need === "ready" ? "✓ Alles klar" : "– Bedarf offen";
+            const needLabel =
+              entry.need === "paint" ? "✓ Brauche eine Kiste Paint" :
+              entry.need === "ride" ? "✓ Suche Mitfahrt" :
+              entry.need === "equip" ? "✓ Benötige Equipment" :
+              entry.need === "ready" ? "✓ Alles klar" : "– Bedarf offen";
 
-          const fieldOptions = ['<option value="">Feld wählen…</option>'].concat(
-            FIELDS.map(function (f) {
-              return '<option value="' + esc(f) + '"' + (entry.field === f ? " selected" : "") + ">" + esc(f) + "</option>";
-            })
-          ).join("");
+            const fieldOptions = ['<option value="">Feld wählen…</option>'].concat(
+              FIELDS.map(function (f) {
+                return '<option value="' + esc(f) + '"' + (entry.field === f ? " selected" : "") + ">" + esc(f) + "</option>";
+              })
+            ).join("");
 
-          html +=
-            '<div class="player-row">' +
-              '<div class="player-top">' +
-                '<span class="player-name">' + esc(p) + '</span>' +
-                '<div class="checks">' +
-                  '<span class="tag ' + voteCls + '">' + voteLabel + '</span>' +
-                  '<span class="tag">' + (entry.field ? "✓ " + esc(entry.field
+            html +=
+              '<div class="player-row">' +
+                '<div class="player-top">' +
+                  '<span class="player-name">' + esc(p) + '</span>' +
+                  '<div class="checks">' +
+                    '<span class="tag ' + voteCls + '">' + voteLabel + '</span>' +
+                    '<span class="tag">' + (entry.field ? "✓ " + esc(entry.field) : "– Feld offen") + '</span>' +
+                    '<span class="tag">' + esc(needLabel) + (entry.equip ? " (" + esc(entry.equip) + ")" : "") + '</span>' +
+                  '</div>' +
+                '</div>' +
+                (canEdit ? (
+                  '<div class="controls">' +
+                    '<div class="btn-row">' +
+                      '<button type="button" class="' + (entry.vote === "yes" ? "active-vote" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-vote="yes">Dabei</button>' +
+                      '<button type="button" class="' + (entry.vote === "maybe" ? "active-vote" : "") + '" data-ev="' + ev.id + '" data-p="'
