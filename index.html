@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GC Bad Boys – Paintball Planung 2027</title>
+  <title>GC Bad Boys – Paintball Planung 2027 (Test)</title>
   <style>
     :root {
       --bg: #0e0e11; --card: #17171c; --card-2: #202027; --line: #32323d;
@@ -20,11 +20,6 @@
       background: linear-gradient(125deg, #2b0909 0%, #17171c 65%, #3a2b06 100%);
       border: 1px solid #6b1d1d; border-bottom: 3px solid var(--yellow);
       border-radius: 14px; padding: 16px; margin-bottom: 12px;
-      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    }
-    .banner-logo {
-      width: 68px; height: 68px; object-fit: contain; border-radius: 12px;
-      border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(14, 14, 17, 0.75); padding: 4px;
     }
     .badge {
       display: inline-block; background: var(--red); color: #fff; font-weight: 700;
@@ -44,19 +39,18 @@
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--red); border-color: var(--red); color: #fff; }
     button.danger { background: rgba(214, 40, 40, 0.14); border-color: var(--red); color: #fca5a5; }
-    button.active-vote { outline: 2px solid var(--yellow); border-color: var(--yellow); }
-    .ev-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .ev-title { margin: 0; font-size: 17px; }
-    .ev-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button.active { outline: 2px solid var(--yellow); border-color: var(--yellow); }
+    .ev-head, .player-top, .btn-row, .field-row, .ampel-footer {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+    }
+    .btn-row, .field-row { justify-content: flex-start; margin-top: 6px; }
+    .field-row select, .field-row input { flex: 1 1 150px; font-size: 12px; }
     .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
     .cd { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14); color: #fde047; font-variant-numeric: tabular-nums; }
-    .cd.done, .g { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .g { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #86efac; }
     .y { border-color: var(--yellow); background: rgba(234, 179, 8, 0.2); color: #fde047; }
     .r { border-color: var(--red); background: rgba(214, 40, 40, 0.2); color: #fca5a5; }
     .player-row { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
-    .player-top, .btn-row, .field-row, .ampel-footer, .ampel-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
-    .btn-row, .field-row, .ampel-controls { justify-content: flex-start; margin-top: 6px; }
-    .field-row select, .field-row input { flex: 1 1 150px; font-size: 12px; }
     .ampel-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .admin-box { display: none; margin-top: 10px; }
     .admin-box.open { display: block; }
@@ -66,12 +60,9 @@
 <body>
   <div class="wrap">
     <div class="banner">
-      <img src="gc-bad-boys-logo.png" alt="GC Bad Boys Logo" class="banner-logo" onerror="this.style.display='none'" />
-      <div>
-        <span class="badge">GC Bad Boys · Seit 2014</span><span class="badge badge-y">Saison 2027</span>
-        <h1>Paintball Planung 2027</h1>
-        <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
-      </div>
+      <span class="badge">GC Bad Boys · Seit 2014</span><span class="badge badge-y">Test ohne JSONBin</span>
+      <h1>Paintball Planung 2027</h1>
+      <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
     </div>
 
     <div class="bar">
@@ -80,9 +71,8 @@
         <select id="playerSelect">
           <option>Zerwas</option><option>Junior</option><option>Phil</option><option>Chantal</option><option>Chris</option>
         </select>
-        <button id="refreshBtn" type="button">Abgleichen</button>
       </div>
-      <div class="status" id="syncStatus">Lokal aktiv</div>
+      <div class="status" id="syncStatus">Test aktiv (nur Browser)</div>
     </div>
 
     <div id="eventsList"></div>
@@ -112,22 +102,39 @@
 
   <script>
     (function () {
-      var BIN_ID = "6b2ad5f527a63f3294d4aa26";
-      var MASTER_KEY = "$2a$10$I3z1PA8vQIh.MFOud1LGuuWbbNO2CntRg0cLLxyqOFHTvJIVp0s82";
-      var BIN_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
       var PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
+      var STORAGE_KEY = "gbb_test_2027";
 
       var state = {
         passcode: "2027",
-        events: [{ id: "ev-2027-03-27", date: "2027-03-27", title: "Spieltag März 2027", mode: "MagFed / Woodland", status: "red", entries: {} }]
+        events: [
+          {
+            id: "ev-2027-03-27",
+            date: "2027-03-27",
+            title: "Spieltag März 2027",
+            mode: "MagFed / Woodland",
+            status: "red",
+            entries: {}
+          }
+        ]
       };
       var unlocked = false;
 
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.events)) state = parsed;
+        }
+      } catch (e) {}
+
       var playerSelect = document.getElementById("playerSelect");
       var eventsList = document.getElementById("eventsList");
-      var syncStatus = document.getElementById("syncStatus");
 
+      function saveLocal() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, function (m) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
@@ -137,35 +144,32 @@
         var p = String(d || "").split("-");
         return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(d || "");
       }
-      function cdMeta(d) {
+      function cdText(d) {
         var p = String(d || "").split("-");
-        if (p.length !== 3) return { text: "", done: false };
+        if (p.length !== 3) return "";
         var diff = new Date(+p[0], +p[1] - 1, +p[2], 10, 0, 0, 0).getTime() - Date.now();
-        if (isNaN(diff)) return { text: "", done: false };
-        if (diff <= 0) return { text: "Countdown abgeschlossen", done: true };
+        if (isNaN(diff)) return "";
+        if (diff <= 0) return "Countdown abgeschlossen";
         var s = Math.floor(diff / 1000), pad = function (n) { return String(n).padStart(2, "0"); };
-        return { text: "Noch " + Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s", done: false };
+        return "Noch " + Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s";
       }
       function ampel(st) {
         if (st === "green") return ["g", "✓ Steht fest / geplant"];
         if (st === "yellow") return ["y", "◐ In Zustellung / Kleinigkeiten offen"];
         return ["r", "● In Besprechung"];
       }
-      function setStatus(t, ok) {
-        syncStatus.innerHTML = 'Stand: <strong style="color:' + (ok === false ? "#fca5a5" : "#86efac") + '">' + esc(t) + "</strong>";
-      }
 
       function render() {
         var active = playerSelect.value;
-        var out = "";
+        var html = "";
         for (var i = 0; i < state.events.length; i++) {
           var ev = state.events[i];
           ev.entries = ev.entries || {};
-          var am = ampel(ev.status), cd = cdMeta(ev.date);
-          out += '<div class="card"><div class="ev-head"><div><h2 class="ev-title">' + esc(ev.title) + '</h2><div class="ev-meta">' + esc(fmtDate(ev.date)) + " · " + esc(ev.mode) + '</div></div><div class="ev-right">';
-          if (cd.text) out += '<span class="pill cd' + (cd.done ? " done" : "") + '" data-cd="' + esc(ev.date) + '">' + esc(cd.text) + "</span>";
-          if (unlocked) out += '<button type="button" class="danger" data-del="' + esc(ev.id) + '">Löschen</button>';
-          out += "</div></div>";
+          var am = ampel(ev.status);
+          html += '<div class="card"><div class="ev-head"><div><h2 style="margin:0;font-size:17px;">' + esc(ev.title) + '</h2><div class="ev-meta">' + esc(fmtDate(ev.date)) + " · " + esc(ev.mode) + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+            '<span class="pill cd" data-cd="' + esc(ev.date) + '">' + esc(cdText(ev.date)) + "</span>" +
+            (unlocked ? '<button type="button" class="danger" data-del="' + esc(ev.id) + '">Löschen</button>' : "") +
+            "</div></div>";
 
           for (var j = 0; j < PLAYERS.length; j++) {
             var p = PLAYERS[j], e = ev.entries[p] || { vote: "", field: "", need: "", equip: "" };
@@ -174,13 +178,14 @@
             var opts = '<option value="">Feld wählen…</option>';
             for (var k = 0; k < FIELDS.length; k++) opts += '<option value="' + esc(FIELDS[k]) + '"' + (e.field === FIELDS[k] ? " selected" : "") + ">" + esc(FIELDS[k]) + "</option>";
 
-            out += '<div class="player-row"><div class="player-top"><strong>' + esc(p) + '</strong><div class="btn-row" style="margin:0">' +
+            html += '<div class="player-row"><div class="player-top"><strong>' + esc(p) + '</strong><div class="btn-row" style="margin:0">' +
               '<span class="pill">' + vText + '</span><span class="pill">' + (e.field ? "✓ " + esc(e.field) : "– Feld offen") + '</span><span class="pill">' + nText + (e.equip ? " (" + esc(e.equip) + ")" : "") + "</span></div></div>";
+
             if (unlocked || p === active) {
-              out += '<div class="btn-row">' +
-                '<button type="button" class="' + (e.vote === "yes" ? "active-vote" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button>' +
-                '<button type="button" class="' + (e.vote === "maybe" ? "active-vote" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button>' +
-                '<button type="button" class="' + (e.vote === "no" ? "active-vote" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>' +
+              html += '<div class="btn-row">' +
+                '<button type="button" class="' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button>' +
+                '<button type="button" class="' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button>' +
+                '<button type="button" class="' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>' +
                 '<div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select>' +
                 '<select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need">' +
                 '<option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option>' +
@@ -189,35 +194,14 @@
                 '<option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select>' +
                 '<input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
             }
-            out += "</div>";
+            html += "</div>";
           }
-          out += '<div class="ampel-footer"><div><span class="pill ' + am[0] + '">' + am[1] + '</span> <span class="hint">Termin-Ampel für alle sichtbar</span></div>';
-          if (unlocked) out += '<div class="ampel-controls" style="margin:0"><button type="button" data-a="' + esc(ev.id) + '" data-val="red">Rot</button><button type="button" data-a="' + esc(ev.id) + '" data-val="yellow">Gelb</button><button type="button" data-a="' + esc(ev.id) + '" data-val="green">Grün</button></div>';
-          out += "</div></div>";
+
+          html += '<div class="ampel-footer"><div><span class="pill ' + am[0] + '">' + am[1] + '</span> <span class="hint">Termin-Ampel für alle sichtbar</span></div>';
+          if (unlocked) html += '<div style="display:flex;gap:6px;"><button type="button" data-a="' + esc(ev.id) + '" data-val="red">Rot</button><button type="button" data-a="' + esc(ev.id) + '" data-val="yellow">Gelb</button><button type="button" data-a="' + esc(ev.id) + '" data-val="green">Grün</button></div>';
+          html += "</div></div>";
         }
-        eventsList.innerHTML = out || '<div class="card"><div class="hint">Kein Spieltag eingetragen.</div></div>';
-      }
-
-      function saveRemote() {
-        setStatus("speichert…");
-        fetch(BIN_URL, { method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY }, body: JSON.stringify(state) })
-          .then(function (r) { if (!r.ok) throw 0; setStatus("live gespeichert"); })
-          .catch(function () { setStatus("nur lokal gespeichert", false); });
-      }
-
-      function loadRemote() {
-        setStatus("lädt…");
-        fetch(BIN_URL + "/latest", { headers: { "X-Master-Key": MASTER_KEY } })
-          .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-          .then(function (j) {
-            if (j && j.record && Array.isArray(j.record.events)) {
-              state.passcode = String(j.record.passcode || "2027");
-              state.events = j.record.events;
-              setStatus("live synchron");
-            } else { setStatus("lokaler Start"); }
-            render();
-          })
-          .catch(function () { setStatus("lokaler Start", false); render(); });
+        eventsList.innerHTML = html;
       }
 
       eventsList.addEventListener("click", function (e) {
@@ -226,21 +210,59 @@
         if (b.dataset.del && unlocked) {
           if (!confirm("Spieltag wirklich löschen?")) return;
           state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; });
-          render(); saveRemote();
+          saveLocal(); render();
         } else if (b.dataset.v) {
           var ev = state.events.find(function (x) { return x.id === b.dataset.ev; });
           if (!ev) return;
           ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", field: "", need: "", equip: "" };
           ev.entries[b.dataset.p].vote = b.dataset.v;
-          render(); saveRemote();
+          saveLocal(); render();
         } else if (b.dataset.a && unlocked) {
           var ev2 = state.events.find(function (x) { return x.id === b.dataset.a; });
           if (!ev2) return;
           ev2.status = b.dataset.val;
-          render(); saveRemote();
+          saveLocal(); render();
         }
       });
 
       eventsList.addEventListener("change", function (e) {
         var el = e.target;
-        if (!
+        if (!el.dataset || !el.dataset.k) return;
+        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; });
+        if (!ev) return;
+        ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", field: "", need: "", equip: "" };
+        ev.entries[el.dataset.p][el.dataset.k] = el.value.trim();
+        saveLocal(); render();
+      });
+
+      playerSelect.addEventListener("change", render);
+      document.getElementById("toggleAdminBtn").addEventListener("click", function () {
+        if (unlocked) return;
+        var c = prompt("Zugangscode eingeben:");
+        if (c === state.passcode) { unlocked = true; document.getElementById("adminBox").classList.add("open"); render(); }
+        else if (c !== null) alert("Falscher Code.");
+      });
+      document.getElementById("addEventBtn").addEventListener("click", function () {
+        if (!unlocked) return;
+        var d = document.getElementById("evDate").value, t = document.getElementById("evTitle").value.trim(), m = document.getElementById("evMode").value.trim() || "Paintball";
+        if (!d || !t) return alert("Bitte Datum und Titel ausfüllen.");
+        state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {} });
+        document.getElementById("evTitle").value = ""; document.getElementById("evMode").value = "";
+        saveLocal(); render();
+      });
+      document.getElementById("savePassBtn").addEventListener("click", function () {
+        if (!unlocked) return;
+        var n = document.getElementById("newPassInput").value.trim();
+        if (n.length < 4) return alert("Bitte mindestens 4 Zeichen wählen.");
+        state.passcode = n; document.getElementById("newPassInput").value = "";
+        saveLocal(); alert("Zugangscode aktualisiert.");
+      });
+
+      render();
+      setInterval(function () {
+        document.querySelectorAll("[data-cd]").forEach(function (el) { el.textContent = cdText(el.dataset.cd); });
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
