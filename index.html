@@ -41,6 +41,14 @@
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .event-card { border-color: rgba(234, 179, 8, 0.28); }
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
+    .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
+    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+    .gate-btn {
+      padding: 13px 12px; border-radius: 12px; text-align: left;
+      background: var(--card-2); border: 1px solid var(--line); border-left-width: 5px;
+    }
+    .gate-btn strong { display: block; font-size: 15px; }
+    .gate-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
     button, select, input {
       font: inherit; font-size: 13px; border-radius: 9px; border: 1px solid var(--line);
       background: var(--card-2); color: var(--text); padding: 7px 10px;
@@ -70,6 +78,8 @@
       background: var(--card-2); border: 1px solid var(--line); border-left-width: 4px;
       border-radius: 10px; padding: 9px 10px; margin-bottom: 8px;
     }
+    .player-meta { display: flex; flex-direction: column; gap: 2px; }
+    .last-seen { font-size: 11px; color: var(--muted); }
     .p-zerwas { border-left-color: var(--p-zerwas); border-color: rgba(239, 68, 68, 0.28); }
     .p-zerwas .player-name { color: #fca5a5; }
     .p-junior { border-left-color: var(--p-junior); border-color: rgba(59, 130, 246, 0.28); }
@@ -103,6 +113,7 @@
     .admin-box { display: none; margin-top: 10px; }
     .admin-box.open { display: block; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -116,37 +127,43 @@
       </div>
     </div>
 
-    <div class="bar">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        <label for="playerSelect" class="status"><strong>Deine Stimme:</strong></label>
-        <select id="playerSelect">
-          <option>Zerwas</option><option>Junior</option><option>Phil</option><option>Chantal</option><option>Chris</option>
-        </select>
-        <button id="refreshBtn" type="button">Abgleichen</button>
-      </div>
-      <div class="status" id="syncStatus">Startet…</div>
+    <div class="card gate-card" id="identityGate">
+      <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
+      <div class="hint">Mit deiner Auswahl bestätigst du deinen Besuch (zuletzt online) und schaltest deine Zeile frei.</div>
+      <div class="gate-grid" id="gateGrid"></div>
     </div>
 
-    <div id="eventsList"></div>
-
-    <div class="card admin-card">
-      <div class="player-top">
-        <div>
-          <strong>Terminverwaltung</strong>
-          <div class="hint">Neuen Spieltag anlegen, Einträge löschen oder Zugangscode ändern</div>
+    <div id="mainApp" class="hidden">
+      <div class="bar">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span class="status"><strong>Angemeldet als:</strong> <span id="activePlayerLabel">–</span></span>
+          <button id="switchPlayerBtn" type="button">Wechseln</button>
+          <button id="refreshBtn" type="button">Abgleichen</button>
         </div>
-        <button id="toggleAdminBtn" type="button">Freischalten</button>
+        <div class="status" id="syncStatus">Startet…</div>
       </div>
-      <div class="admin-box" id="adminBox">
-        <div class="grid">
-          <input id="evDate" type="date" />
-          <input id="evTitle" type="text" placeholder="Titel (z. B. Saisonstart März)" />
-          <input id="evMode" type="text" placeholder="Modus (z. B. MagFed / Woodland)" />
+
+      <div id="eventsList"></div>
+
+      <div class="card admin-card">
+        <div class="player-top">
+          <div>
+            <strong>Terminverwaltung</strong>
+            <div class="hint">Neuen Spieltag anlegen, Einträge löschen oder Zugangscode ändern</div>
+          </div>
+          <button id="toggleAdminBtn" type="button">Freischalten</button>
         </div>
-        <button class="primary" id="addEventBtn" type="button">Termin hinzufügen</button>
-        <div class="ampel-footer">
-          <input id="newPassInput" type="password" placeholder="Neuer Zugangscode" />
-          <button id="savePassBtn" type="button">Code speichern</button>
+        <div class="admin-box" id="adminBox">
+          <div class="grid">
+            <input id="evDate" type="date" />
+            <input id="evTitle" type="text" placeholder="Titel (z. B. Saisonstart März)" />
+            <input id="evMode" type="text" placeholder="Modus (z. B. MagFed / Woodland)" />
+          </div>
+          <button class="primary" id="addEventBtn" type="button">Termin hinzufügen</button>
+          <div class="ampel-footer">
+            <input id="newPassInput" type="password" placeholder="Neuer Zugangscode" />
+            <button id="savePassBtn" type="button">Code speichern</button>
+          </div>
         </div>
       </div>
     </div>
@@ -160,9 +177,12 @@
       var PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
       var STORAGE_KEY = "gbb_2027_cache";
+      var PLAYER_KEY = "gbb_2027_player";
+      var SEEN_COOLDOWN_MS = 5 * 60 * 1000;
 
       var state = {
         passcode: "2027",
+        lastSeen: {},
         events: [
           {
             id: "ev-2027-03-27",
@@ -174,17 +194,26 @@
           }
         ]
       };
+      var activePlayer = "";
       var unlocked = false;
 
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           var p = JSON.parse(cached);
-          if (p && Array.isArray(p.events)) state = p;
+          if (p && Array.isArray(p.events)) {
+            state = p;
+            state.lastSeen = state.lastSeen || {};
+          }
         }
+        var savedPlayer = localStorage.getItem(PLAYER_KEY) || "";
+        if (PLAYERS.indexOf(savedPlayer) !== -1) activePlayer = savedPlayer;
       } catch (e) {}
 
-      var playerSelect = document.getElementById("playerSelect");
+      var identityGate = document.getElementById("identityGate");
+      var gateGrid = document.getElementById("gateGrid");
+      var mainApp = document.getElementById("mainApp");
+      var activePlayerLabel = document.getElementById("activePlayerLabel");
       var eventsList = document.getElementById("eventsList");
       var syncStatus = document.getElementById("syncStatus");
 
@@ -202,6 +231,18 @@
       function fmtDate(d) {
         var p = String(d || "").split("-");
         return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(d || "");
+      }
+      function fmtSeen(iso) {
+        if (!iso) return "Noch nie bestätigt";
+        var ts = Date.parse(iso);
+        if (isNaN(ts)) return "Noch nie bestätigt";
+        var dt = new Date(ts);
+        var now = new Date();
+        var sameDay = dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate();
+        var pad = function (n) { return String(n).padStart(2, "0"); };
+        var time = pad(dt.getHours()) + ":" + pad(dt.getMinutes());
+        if (sameDay) return "Zuletzt online: heute, " + time;
+        return "Zuletzt online: " + pad(dt.getDate()) + "." + pad(dt.getMonth() + 1) + ". " + time;
       }
       function cdText(d) {
         var p = String(d || "").split("-");
@@ -237,8 +278,30 @@
           truck + "</div>";
       }
 
+      function renderGate() {
+        state.lastSeen = state.lastSeen || {};
+        var html = "";
+        for (var i = 0; i < PLAYERS.length; i++) {
+          var p = PLAYERS[i];
+          html += '<button type="button" class="gate-btn ' + playerClass(p) + '" data-choose="' + p + '">' +
+            '<strong class="player-name">' + esc(p) + "</strong>" +
+            "<span>" + esc(fmtSeen(state.lastSeen[p])) + "</span></button>";
+        }
+        gateGrid.innerHTML = html;
+      }
+
       function render() {
-        var active = playerSelect.value;
+        state.lastSeen = state.lastSeen || {};
+        renderGate();
+        if (!activePlayer) {
+          identityGate.classList.remove("hidden");
+          mainApp.classList.add("hidden");
+          return;
+        }
+        identityGate.classList.add("hidden");
+        mainApp.classList.remove("hidden");
+        activePlayerLabel.textContent = activePlayer;
+
         var html = "";
         for (var i = 0; i < state.events.length; i++) {
           var ev = state.events[i];
@@ -263,10 +326,10 @@
             var opts = '<option value="">Feld wählen…</option>';
             for (var k = 0; k < FIELDS.length; k++) opts += '<option value="' + esc(FIELDS[k]) + '"' + (e.field === FIELDS[k] ? " selected" : "") + ">" + esc(FIELDS[k]) + "</option>";
 
-            html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><strong class="player-name">' + esc(p) + '</strong><div class="btn-row" style="margin:0">' +
+            html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' +
               vPill + fPill + nPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
 
-            if (unlocked || p === active) {
+            if (unlocked || p === activePlayer) {
               html += '<div class="btn-row">' +
                 '<button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button>' +
                 '<button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button>' +
@@ -305,6 +368,17 @@
         xhr.send(JSON.stringify(state));
       }
 
+      function touchSeen(player, forceSave) {
+        if (!player) return;
+        state.lastSeen = state.lastSeen || {};
+        var now = Date.now();
+        var prev = Date.parse(state.lastSeen[player] || "");
+        if (!forceSave && !isNaN(prev) && (now - prev) < SEEN_COOLDOWN_MS) return;
+        state.lastSeen[player] = new Date(now).toISOString();
+        saveCache();
+        saveRemote();
+      }
+
       function loadRemote() {
         setStatus("lädt…");
         var xhr = new XMLHttpRequest();
@@ -317,6 +391,7 @@
               var j = JSON.parse(xhr.responseText);
               if (j && j.record && Array.isArray(j.record.events)) {
                 state.passcode = String(j.record.passcode || "2027");
+                state.lastSeen = j.record.lastSeen || state.lastSeen || {};
                 state.events = j.record.events;
                 saveCache();
                 render();
@@ -331,6 +406,23 @@
         xhr.send();
       }
 
+      gateGrid.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-choose]");
+        if (!btn) return;
+        activePlayer = btn.dataset.choose;
+        try { localStorage.setItem(PLAYER_KEY, activePlayer); } catch (err) {}
+        render();
+        touchSeen(activePlayer, false);
+      });
+
+      document.getElementById("switchPlayerBtn").addEventListener("click", function () {
+        activePlayer = "";
+        unlocked = false;
+        document.getElementById("adminBox").classList.remove("open");
+        try { localStorage.removeItem(PLAYER_KEY); } catch (err) {}
+        render();
+      });
+
       eventsList.addEventListener("click", function (e) {
         var b = e.target.closest("button");
         if (!b) return;
@@ -343,6 +435,7 @@
           if (!ev) return;
           ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", field: "", need: "", equip: "" };
           ev.entries[b.dataset.p].vote = b.dataset.v;
+          state.lastSeen[b.dataset.p] = new Date().toISOString();
           render(); saveRemote();
         } else if (b.dataset.a && unlocked) {
           var ev2 = state.events.find(function (x) { return x.id === b.dataset.a; });
@@ -359,11 +452,14 @@
         if (!ev) return;
         ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", field: "", need: "", equip: "" };
         ev.entries[el.dataset.p][el.dataset.k] = el.value.trim();
+        state.lastSeen[el.dataset.p] = new Date().toISOString();
         render(); saveRemote();
       });
 
-      playerSelect.addEventListener("change", render);
-      document.getElementById("refreshBtn").addEventListener("click", loadRemote);
+      document.getElementById("refreshBtn").addEventListener("click", function () {
+        loadRemote();
+        touchSeen(activePlayer, false);
+      });
       document.getElementById("toggleAdminBtn").addEventListener("click", function () {
         if (unlocked) return;
         var c = prompt("Zugangscode eingeben:");
