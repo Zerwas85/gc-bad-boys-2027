@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GC Bad Boys – Paintball Planung 2027 (Test)</title>
+  <title>GC Bad Boys – Paintball Planung 2027</title>
   <style>
     :root {
       --bg: #0e0e11; --card: #17171c; --card-2: #202027; --line: #32323d;
@@ -20,6 +20,11 @@
       background: linear-gradient(125deg, #2b0909 0%, #17171c 65%, #3a2b06 100%);
       border: 1px solid #6b1d1d; border-bottom: 3px solid var(--yellow);
       border-radius: 14px; padding: 16px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .banner-logo {
+      width: 68px; height: 68px; object-fit: contain; border-radius: 12px;
+      border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(14, 14, 17, 0.75); padding: 4px;
     }
     .badge {
       display: inline-block; background: var(--red); color: #fff; font-weight: 700;
@@ -60,9 +65,12 @@
 <body>
   <div class="wrap">
     <div class="banner">
-      <span class="badge">GC Bad Boys · Seit 2014</span><span class="badge badge-y">Test ohne JSONBin</span>
-      <h1>Paintball Planung 2027</h1>
-      <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
+      <img src="gc-bad-boys-logo.png" alt="GC Bad Boys Logo" class="banner-logo" onerror="this.style.display='none'" />
+      <div>
+        <span class="badge">GC Bad Boys · Seit 2014</span><span class="badge badge-y">Saison 2027</span>
+        <h1>Paintball Planung 2027</h1>
+        <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
+      </div>
     </div>
 
     <div class="bar">
@@ -71,8 +79,9 @@
         <select id="playerSelect">
           <option>Zerwas</option><option>Junior</option><option>Phil</option><option>Chantal</option><option>Chris</option>
         </select>
+        <button id="refreshBtn" type="button">Abgleichen</button>
       </div>
-      <div class="status" id="syncStatus">Test aktiv (nur Browser)</div>
+      <div class="status" id="syncStatus">Startet…</div>
     </div>
 
     <div id="eventsList"></div>
@@ -102,9 +111,12 @@
 
   <script>
     (function () {
+      var BIN_ID = "6b2ad5f527a63f3294d4aa26";
+      var MASTER_KEY = "$2a$10$I3z1PA8vQIh.MFOud1LGuuWbbNO2CntRg0cLLxyqOFHTvJIVp0s82";
+      var BIN_URL = "https://api.jsonbin.io/v3/b/" + BIN_ID;
       var PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
-      var STORAGE_KEY = "gbb_test_2027";
+      var STORAGE_KEY = "gbb_2027_cache";
 
       var state = {
         passcode: "2027",
@@ -122,18 +134,22 @@
       var unlocked = false;
 
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.events)) state = parsed;
+        var cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          var p = JSON.parse(cached);
+          if (p && Array.isArray(p.events)) state = p;
         }
       } catch (e) {}
 
       var playerSelect = document.getElementById("playerSelect");
       var eventsList = document.getElementById("eventsList");
+      var syncStatus = document.getElementById("syncStatus");
 
-      function saveLocal() {
+      function saveCache() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function setStatus(t, ok) {
+        syncStatus.innerHTML = 'Stand: <strong style="color:' + (ok === false ? "#fca5a5" : "#86efac") + '">' + esc(t) + "</strong>";
       }
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, function (m) {
@@ -201,7 +217,49 @@
           if (unlocked) html += '<div style="display:flex;gap:6px;"><button type="button" data-a="' + esc(ev.id) + '" data-val="red">Rot</button><button type="button" data-a="' + esc(ev.id) + '" data-val="yellow">Gelb</button><button type="button" data-a="' + esc(ev.id) + '" data-val="green">Grün</button></div>';
           html += "</div></div>";
         }
-        eventsList.innerHTML = html;
+        eventsList.innerHTML = html || '<div class="card"><div class="hint">Kein Spieltag eingetragen.</div></div>';
+      }
+
+      function saveRemote() {
+        saveCache();
+        setStatus("speichert…");
+        var xhr = new XMLHttpRequest();
+        xhr.open("PUT", BIN_URL, true);
+        xhr.timeout = 8000;
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.setRequestHeader("X-Master-Key", MASTER_KEY);
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) setStatus("live gespeichert");
+          else setStatus("nur lokal gespeichert", false);
+        };
+        xhr.onerror = xhr.ontimeout = function () { setStatus("nur lokal gespeichert", false); };
+        xhr.send(JSON.stringify(state));
+      }
+
+      function loadRemote() {
+        setStatus("lädt…");
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", BIN_URL + "/latest", true);
+        xhr.timeout = 8000;
+        xhr.setRequestHeader("X-Master-Key", MASTER_KEY);
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var j = JSON.parse(xhr.responseText);
+              if (j && j.record && Array.isArray(j.record.events)) {
+                state.passcode = String(j.record.passcode || "2027");
+                state.events = j.record.events;
+                saveCache();
+                render();
+                setStatus("live synchron");
+                return;
+              }
+            } catch (e) {}
+          }
+          setStatus("lokaler Stand", false);
+        };
+        xhr.onerror = xhr.ontimeout = function () { setStatus("lokaler Stand", false); };
+        xhr.send();
       }
 
       eventsList.addEventListener("click", function (e) {
@@ -210,18 +268,18 @@
         if (b.dataset.del && unlocked) {
           if (!confirm("Spieltag wirklich löschen?")) return;
           state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; });
-          saveLocal(); render();
+          render(); saveRemote();
         } else if (b.dataset.v) {
           var ev = state.events.find(function (x) { return x.id === b.dataset.ev; });
           if (!ev) return;
           ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", field: "", need: "", equip: "" };
           ev.entries[b.dataset.p].vote = b.dataset.v;
-          saveLocal(); render();
+          render(); saveRemote();
         } else if (b.dataset.a && unlocked) {
           var ev2 = state.events.find(function (x) { return x.id === b.dataset.a; });
           if (!ev2) return;
           ev2.status = b.dataset.val;
-          saveLocal(); render();
+          render(); saveRemote();
         }
       });
 
@@ -232,10 +290,11 @@
         if (!ev) return;
         ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", field: "", need: "", equip: "" };
         ev.entries[el.dataset.p][el.dataset.k] = el.value.trim();
-        saveLocal(); render();
+        render(); saveRemote();
       });
 
       playerSelect.addEventListener("change", render);
+      document.getElementById("refreshBtn").addEventListener("click", loadRemote);
       document.getElementById("toggleAdminBtn").addEventListener("click", function () {
         if (unlocked) return;
         var c = prompt("Zugangscode eingeben:");
@@ -248,20 +307,22 @@
         if (!d || !t) return alert("Bitte Datum und Titel ausfüllen.");
         state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {} });
         document.getElementById("evTitle").value = ""; document.getElementById("evMode").value = "";
-        saveLocal(); render();
+        render(); saveRemote();
       });
       document.getElementById("savePassBtn").addEventListener("click", function () {
         if (!unlocked) return;
         var n = document.getElementById("newPassInput").value.trim();
         if (n.length < 4) return alert("Bitte mindestens 4 Zeichen wählen.");
         state.passcode = n; document.getElementById("newPassInput").value = "";
-        saveLocal(); alert("Zugangscode aktualisiert.");
+        saveRemote(); alert("Zugangscode aktualisiert.");
       });
 
       render();
+      loadRemote();
       setInterval(function () {
         document.querySelectorAll("[data-cd]").forEach(function (el) { el.textContent = cdText(el.dataset.cd); });
       }, 1000);
+      setInterval(loadRemote, 30000);
     })();
   </script>
 </body>
