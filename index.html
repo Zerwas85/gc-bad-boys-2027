@@ -43,7 +43,9 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
     }
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .season-card { border-color: rgba(234, 179, 8, 0.32); }
     .event-card { border-color: rgba(234, 179, 8, 0.28); }
+    .event-card.is-past { border-color: rgba(148, 163, 184, 0.35); background: #141419; }
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
     .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -71,11 +73,13 @@
     .ev-head, .player-top, .btn-row, .field-row, .ampel-footer {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
     }
-    .ev-summary {
+    .ev-summary, .recap-box {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
       margin: 8px 0 10px; padding: 7px 9px; border-radius: 10px;
       background: #121217; border: 1px solid #292934;
     }
+    .recap-box { flex-direction: column; align-items: flex-start; border-color: rgba(148, 163, 184, 0.32); }
+    .recap-line { font-size: 12px; color: var(--text); }
     .edit-box {
       margin: 8px 0 10px; padding: 10px; border-radius: 10px;
       background: #14141b; border: 1px solid rgba(234, 179, 8, 0.35);
@@ -104,6 +108,7 @@
     .g-c10 { background: rgba(234, 179, 8, 0.26);  border-color: #eab308; color: #fde047; }
     .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
     .cd { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14); color: #fde047; font-variant-numeric: tabular-nums; }
+    .past-pill { border-color: rgba(148, 163, 184, 0.55); background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
     .g { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #86efac; }
     .y { border-color: var(--yellow); background: rgba(234, 179, 8, 0.2); color: #fde047; }
     .r { border-color: var(--red); background: rgba(214, 40, 40, 0.2); color: #fca5a5; }
@@ -182,11 +187,12 @@
           <span class="status"><strong>Angemeldet als:</strong> <span id="activePlayerLabel">–</span></span>
           <button id="switchPlayerBtn" type="button">Wechseln</button>
           <button id="logoutBtn" type="button" class="danger">Abmelden</button>
-          <button id="onlyYesBtn" type="button">Nur Zusagen</button>
           <button id="refreshBtn" type="button">Abgleichen</button>
         </div>
         <div class="status" id="syncStatus">Startet…</div>
       </div>
+
+      <div class="card season-card" id="seasonStats"></div>
 
       <div id="eventsList"></div>
 
@@ -241,7 +247,8 @@
           { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {} }
         ]
       };
-      var activePlayer = "", unlocked = false, editingEventId = "", onlyYesFilter = false, isEditingDraft = false, pendingRemoteState = null;
+      var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
+      var collapsedMap = {};
 
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
@@ -255,7 +262,7 @@
       var gateGrid = document.getElementById("gateGrid");
       var mainApp = document.getElementById("mainApp");
       var activePlayerLabel = document.getElementById("activePlayerLabel");
-      var onlyYesBtn = document.getElementById("onlyYesBtn");
+      var seasonStats = document.getElementById("seasonStats");
       var eventsList = document.getElementById("eventsList");
       var syncStatus = document.getElementById("syncStatus");
       var importFileInput = document.getElementById("importFileInput");
@@ -288,6 +295,8 @@
         var sameDay = dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate();
         return sameDay ? "Zuletzt online: heute, " + time : "Zuletzt online: " + pad(dt.getDate()) + "." + pad(dt.getMonth() + 1) + ". " + time;
       }
+      function eventEndTs(d) { var p = String(d || "").split("-"); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59, 999).getTime() : NaN; }
+      function isPastEvent(d) { var end = eventEndTs(d); return !isNaN(end) && Date.now() > end; }
       function eventStartTs(d) { var p = String(d || "").split("-"); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], 10, 0, 0, 0).getTime() : NaN; }
       function getNextCountdownEventId() {
         var now = Date.now(), upId = "", upTs = Infinity, fbId = "", fbTs = Infinity;
@@ -313,19 +322,43 @@
       function clampGuests(val) { var n = parseInt(val, 10); return isNaN(n) || n < 0 ? 0 : (n > 10 ? 10 : n); }
       function getCounts(ev) {
         var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
+        var needs = [];
         for (var i = 0; i < PLAYERS.length; i++) {
-          var e = entries[PLAYERS[i]] || {};
+          var p = PLAYERS[i], e = entries[p] || {};
           guests += clampGuests(e.guests);
           if (e.vote === "yes") yes++; else if (e.vote === "maybe") maybe++; else if (e.vote === "no") no++;
           if (e.day === "sat") sat++; else if (e.day === "sun") sun++; else if (e.day === "both") { sat++; sun++; }
           if (e.field) fieldCounts[e.field] = (fieldCounts[e.field] || 0) + 1;
+          if (e.need === "paint") needs.push(p + ": Kiste Paint");
+          else if (e.need === "ride") needs.push(p + ": Mitfahrt");
+          else if (e.need === "equip") needs.push(p + ": Equipment");
         }
         var top = 0, leaders = [];
         Object.keys(fieldCounts).forEach(function (f) { var c = fieldCounts[f]; if (c > top) { top = c; leaders = [f]; } else if (c === top) leaders.push(f); });
+        var leaderField = top > 0 && leaders.length === 1 ? leaders[0] : "";
         var leaderHtml = top === 0 ? '<span class="pill">Feld: noch offen</span>' : (leaders.length === 1 ? '<span class="pill ' + fieldClass(leaders[0]) + '">Feld vorn: ' + esc(leaders[0]) + " (" + top + ")</span>" : '<span class="pill">Feld: Gleichstand (' + top + ")</span>");
         var dayHtml = sat > sun && sat > 0 ? '<span class="pill day-sat">Tag vorn: Sa (' + sat + ')</span>' : (sun > sat && sun > 0 ? '<span class="pill day-sun">Tag vorn: So (' + sun + ')</span>' : (sat > 0 && sat === sun ? '<span class="pill day-both">Tag: Gleichstand (' + sat + ')</span>' : '<span class="pill">Tag: offen</span>'));
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
-        return { yes: yes, maybe: maybe, no: no, guests: guests, html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>" };
+        return {
+          yes: yes, maybe: maybe, no: no, guests: guests, leaderField: leaderField, needs: needs,
+          html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
+        };
+      }
+      function renderSeasonStats() {
+        var pastCount = 0, fieldTotals = {};
+        for (var i = 0; i < state.events.length; i++) {
+          var ev = state.events[i];
+          if (!isPastEvent(ev.date)) continue;
+          pastCount++;
+          var c = getCounts(ev);
+          var f = c.leaderField || "Ohne Feld-Mehrheit";
+          fieldTotals[f] = (fieldTotals[f] || 0) + 1;
+        }
+        var parts = Object.keys(fieldTotals).map(function (f) { return fieldTotals[f] + "× " + f; });
+        var line = pastCount === 0
+          ? "Bisher 0× gespielt – sobald ein Spieltag durch ist, zählt die Bilanz hier automatisch mit."
+          : "Bisher " + pastCount + "× gespielt – " + parts.join(", ") + ".";
+        seasonStats.innerHTML = '<div class="ev-head"><strong>Saison-Bilanz (vergangene Spieltage)</strong><span class="pill">' + pastCount + ' beendet</span></div><div class="hint" style="margin-top:4px;">' + esc(line) + "</div>";
       }
       function ampelTrack(st) {
         var isY = st === "yellow" || st === "green", isG = st === "green";
@@ -338,51 +371,66 @@
           return '<button type="button" class="gate-btn ' + playerClass(p) + '" data-choose="' + p + '"><strong class="player-name">' + esc(p) + "</strong><span>" + esc(fmtSeen(state.lastSeen[p])) + "</span></button>";
         }).join("");
       }
+      function isCollapsed(ev, nextCdId) {
+        if (collapsedMap[ev.id] !== undefined) return collapsedMap[ev.id];
+        if (isPastEvent(ev.date)) return true;
+        return ev.id !== nextCdId && state.events.length > 1;
+      }
       function render() {
         state.lastSeen = state.lastSeen || {};
         renderGate();
         if (!activePlayer) { identityGate.classList.remove("hidden"); mainApp.classList.add("hidden"); return; }
         identityGate.classList.add("hidden"); mainApp.classList.remove("hidden");
         activePlayerLabel.textContent = activePlayer;
-        onlyYesBtn.classList.toggle("active", onlyYesFilter);
-        var nextCdId = getNextCountdownEventId(), html = "", visible = 0;
+        renderSeasonStats();
+        var nextCdId = getNextCountdownEventId(), html = "";
 
         for (var i = 0; i < state.events.length; i++) {
           var ev = state.events[i]; ev.entries = ev.entries || {};
+          var past = isPastEvent(ev.date);
+          var collapsed = isCollapsed(ev, nextCdId);
           var sum = getCounts(ev);
-          if (onlyYesFilter && (sum.yes + sum.guests) === 0) continue;
-          visible++;
-          var cdHtml = ev.id === nextCdId ? '<span class="pill cd" data-cd="' + esc(ev.date) + '">' + esc(cdText(ev.date)) + "</span>" : "";
+          var cdHtml = (!past && ev.id === nextCdId) ? '<span class="pill cd" data-cd="' + esc(ev.date) + '">' + esc(cdText(ev.date)) + "</span>" : "";
+          var pastPill = past ? '<span class="pill past-pill">Beendet (gesperrt)</span>' : "";
           var adminBtns = unlocked ? '<button type="button" data-edit="' + esc(ev.id) + '">' + (editingEventId === ev.id ? "Abbrechen" : "Bearbeiten") + '</button><button type="button" class="danger" data-del="' + esc(ev.id) + '">Löschen</button>' : "";
           var editBox = (unlocked && editingEventId === ev.id) ? '<div class="edit-box"><div class="grid"><input type="date" id="editDate_' + esc(ev.id) + '" value="' + esc(ev.date) + '" /><input type="text" id="editTitle_' + esc(ev.id) + '" value="' + esc(ev.title) + '" /><input type="text" id="editMode_' + esc(ev.id) + '" value="' + esc(ev.mode) + '" /></div><button type="button" class="primary" data-save-edit="' + esc(ev.id) + '">Änderungen speichern</button></div>' : "";
 
-          html += '<div class="card event-card"><div class="ev-head"><div><h2 style="margin:0;font-size:17px;">' + esc(ev.title) + '</h2><div class="ev-meta">' + esc(fmtWeekend(ev.date)) + " · " + esc(ev.mode) + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + cdHtml + adminBtns + "</div></div>" + editBox + sum.html;
+          html += '<div class="card event-card ' + (past ? "is-past" : "") + '"><div class="ev-head"><div><h2 style="margin:0;font-size:17px;">' + esc(ev.title) + '</h2><div class="ev-meta">' + esc(fmtWeekend(ev.date)) + " · " + esc(ev.mode) + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + cdHtml + pastPill + '<button type="button" data-toggle-ev="' + esc(ev.id) + '">' + (collapsed ? "Aufklappen" : "Zuklappen") + '</button>' + adminBtns + "</div></div>" + editBox + sum.html;
 
-          for (var j = 0; j < PLAYERS.length; j++) {
-            var p = PLAYERS[j], e = ev.entries[p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
-            var gNum = clampGuests(e.guests), showReason = e.vote === "maybe" || e.vote === "no";
-            var vPill = e.vote === "yes" ? '<span class="pill g">✓ Dabei</span>' : (e.vote === "maybe" ? '<span class="pill y">? Vielleicht</span>' : (e.vote === "no" ? '<span class="pill r">✕ Raus</span>' : '<span class="pill">– Offen</span>'));
-            var dPill = e.day === "sat" ? '<span class="pill day-sat">Sa</span>' : (e.day === "sun" ? '<span class="pill day-sun">So</span>' : (e.day === "both" ? '<span class="pill day-both">Sa/So egal</span>' : ""));
-            var gPill = gNum > 0 ? '<span class="pill g-c' + gNum + '">+' + gNum + (gNum === 1 ? " Gast" : " Gäste") + "</span>" : "";
-            var fPill = e.field ? '<span class="pill ' + fieldClass(e.field) + '">✓ ' + esc(e.field) + "</span>" : '<span class="pill">– Feld offen</span>';
-            var nPill = e.need === "ready" ? '<span class="pill g">✓ Alles klar</span>' : (e.need === "paint" ? '<span class="pill r">! Brauche eine Kiste Paint</span>' : (e.need === "ride" ? '<span class="pill r">! Suche Mitfahrt</span>' : (e.need === "equip" ? '<span class="pill r">! Benötige Equipment</span>' : '<span class="pill">– Bedarf offen</span>')));
-            var rPill = (showReason && e.reason) ? '<span class="pill">Grund: ' + esc(e.reason) + "</span>" : "";
-            var opts = '<option value="">Feld wählen…</option>' + FIELDS.map(function (f) { return '<option value="' + esc(f) + '"' + (e.field === f ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("");
+          if (past) {
+            var totalAtt = sum.yes + sum.guests;
+            var needTxt = sum.needs.length > 0 ? sum.needs.join(", ") : "keine offenen Bedarfe";
+            var fieldTxt = sum.leaderField || "kein Feld-Sieger";
+            html += '<div class="recap-box"><div class="recap-line"><strong>Gesamtstatistik:</strong> An diesem Spieltag waren ' + totalAtt + ' Personen dabei (' + sum.yes + ' Team, ' + sum.guests + ' Gäste) · Feld: ' + esc(fieldTxt) + '.</div><div class="recap-line"><strong>Bedarf:</strong> ' + esc(needTxt) + ".</div></div>";
+          }
 
-            html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' + vPill + dPill + gPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
-            if (unlocked || p === activePlayer) {
-              html += '<div class="btn-row"><button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button><button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button><button type="button" class="btn-vote-no ' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>';
-              html += '<div class="day-box"><span class="guests-label">Wunschtag:</span><button type="button" class="btn-day btn-day-sat ' + (e.day === "sat" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sat">Samstag</button><button type="button" class="btn-day btn-day-sun ' + (e.day === "sun" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sun">Sonntag</button><button type="button" class="btn-day btn-day-both ' + (e.day === "both" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="both">Egal</button></div>';
-              html += '<div class="guests-box"><span class="guests-label">Gäste:</span>';
-              for (var g = 0; g <= 10; g++) html += '<button type="button" class="g-btn g-c' + g + (gNum === g ? " active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-g="' + g + '">' + g + "</button>";
-              html += '</div><div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need"><option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option><option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option><option value="ride"' + (e.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option><option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select><input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
-              if (showReason) html += '<div class="reason-row"><input type="text" placeholder="Kurzgrund (Spätschicht, Wetter, Geld – optional)" value="' + esc(e.reason) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="reason" /></div>';
+          if (!collapsed) {
+            for (var j = 0; j < PLAYERS.length; j++) {
+              var p = PLAYERS[j], e = ev.entries[p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+              var gNum = clampGuests(e.guests), showReason = e.vote === "maybe" || e.vote === "no";
+              var vPill = e.vote === "yes" ? '<span class="pill g">✓ Dabei</span>' : (e.vote === "maybe" ? '<span class="pill y">? Vielleicht</span>' : (e.vote === "no" ? '<span class="pill r">✕ Raus</span>' : '<span class="pill">– Offen</span>'));
+              var dPill = e.day === "sat" ? '<span class="pill day-sat">Sa</span>' : (e.day === "sun" ? '<span class="pill day-sun">So</span>' : (e.day === "both" ? '<span class="pill day-both">Sa/So egal</span>' : ""));
+              var gPill = gNum > 0 ? '<span class="pill g-c' + gNum + '">+' + gNum + (gNum === 1 ? " Gast" : " Gäste") + "</span>" : "";
+              var fPill = e.field ? '<span class="pill ' + fieldClass(e.field) + '">✓ ' + esc(e.field) + "</span>" : '<span class="pill">– Feld offen</span>';
+              var nPill = e.need === "ready" ? '<span class="pill g">✓ Alles klar</span>' : (e.need === "paint" ? '<span class="pill r">! Brauche eine Kiste Paint</span>' : (e.need === "ride" ? '<span class="pill r">! Suche Mitfahrt</span>' : (e.need === "equip" ? '<span class="pill r">! Benötige Equipment</span>' : '<span class="pill">– Bedarf offen</span>')));
+              var rPill = (showReason && e.reason) ? '<span class="pill">Grund: ' + esc(e.reason) + "</span>" : "";
+              var opts = '<option value="">Feld wählen…</option>' + FIELDS.map(function (f) { return '<option value="' + esc(f) + '"' + (e.field === f ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("");
+
+              html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' + vPill + dPill + gPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
+              if ((!past && p === activePlayer) || unlocked) {
+                html += '<div class="btn-row"><button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button><button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button><button type="button" class="btn-vote-no ' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>';
+                html += '<div class="day-box"><span class="guests-label">Wunschtag:</span><button type="button" class="btn-day btn-day-sat ' + (e.day === "sat" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sat">Samstag</button><button type="button" class="btn-day btn-day-sun ' + (e.day === "sun" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sun">Sonntag</button><button type="button" class="btn-day btn-day-both ' + (e.day === "both" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="both">Egal</button></div>';
+                html += '<div class="guests-box"><span class="guests-label">Gäste:</span>';
+                for (var g = 0; g <= 10; g++) html += '<button type="button" class="g-btn g-c' + g + (gNum === g ? " active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-g="' + g + '">' + g + "</button>";
+                html += '</div><div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need"><option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option><option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option><option value="ride"' + (e.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option><option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select><input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
+                if (showReason) html += '<div class="reason-row"><input type="text" placeholder="Kurzgrund (Spätschicht, Wetter, Geld – optional)" value="' + esc(e.reason) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="reason" /></div>';
+              }
+              html += "</div>";
             }
-            html += "</div>";
           }
           html += '<div class="ampel-footer">' + ampelTrack(ev.status) + (unlocked ? '<div style="display:flex;gap:6px;"><button type="button" class="btn-vote-no ' + (ev.status === "red" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="red">Rot</button><button type="button" class="btn-vote-maybe ' + (ev.status === "yellow" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="yellow">Gelb</button><button type="button" class="btn-vote-yes ' + (ev.status === "green" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="green">Grün</button></div>' : "") + "</div></div>";
         }
-        eventsList.innerHTML = visible === 0 ? '<div class="card event-card"><div class="hint">' + (onlyYesFilter ? "Keine Spieltage mit Zusagen im Filter." : "Kein Spieltag eingetragen.") + "</div></div>" : html;
+        eventsList.innerHTML = html || '<div class="card event-card"><div class="hint">Kein Spieltag eingetragen.</div></div>';
       }
 
       function saveRemote() {
@@ -427,14 +475,18 @@
       function leaveSession() { if (activePlayer) touchSeen(activePlayer, false); activePlayer = ""; unlocked = false; editingEventId = ""; isEditingDraft = false; pendingRemoteState = null; document.getElementById("adminBox").classList.remove("open"); render(); }
       document.getElementById("switchPlayerBtn").addEventListener("click", leaveSession);
       document.getElementById("logoutBtn").addEventListener("click", leaveSession);
-      onlyYesBtn.addEventListener("click", function () { onlyYesFilter = !onlyYesFilter; render(); });
       syncStatus.addEventListener("click", function (e) { if (e.target && e.target.id === "applyPendingBtn" && pendingRemoteState) { isEditingDraft = false; editingEventId = ""; applyRemoteRecord(pendingRemoteState); } });
       eventsList.addEventListener("focusin", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) isEditingDraft = true; });
       eventsList.addEventListener("focusout", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) { isEditingDraft = false; if (pendingRemoteState) setStatus("Update bereit (Entwurf geschützt)", false); } });
 
       eventsList.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.edit && unlocked) { editingEventId = (editingEventId === b.dataset.edit) ? "" : b.dataset.edit; render(); }
+        if (b.dataset.toggleEv) {
+          var idT = b.dataset.toggleEv, evT = state.events.find(function (x) { return x.id === idT; });
+          if (!evT) return;
+          collapsedMap[idT] = !isCollapsed(evT, getNextCountdownEventId());
+          render();
+        } else if (b.dataset.edit && unlocked) { editingEventId = (editingEventId === b.dataset.edit) ? "" : b.dataset.edit; collapsedMap[b.dataset.edit] = false; render(); }
         else if (b.dataset.saveEdit && unlocked) {
           var id = b.dataset.saveEdit, evE = state.events.find(function (x) { return x.id === id; }); if (!evE) return;
           var nd = document.getElementById("editDate_" + id).value, nt = document.getElementById("editTitle_" + id).value.trim(), nm = document.getElementById("editMode_" + id).value.trim() || "Paintball";
@@ -445,16 +497,16 @@
           if (editingEventId === b.dataset.del) editingEventId = "";
           state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; }); render(); saveRemote();
         } else if (b.dataset.v) {
-          var ev = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!ev) return;
+          var ev = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
           ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
           ev.entries[b.dataset.p].vote = b.dataset.v; if (b.dataset.v === "yes") ev.entries[b.dataset.p].reason = "";
           state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.d) {
-          var evD = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evD) return;
+          var evD = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evD || (isPastEvent(evD.date) && !unlocked)) return;
           evD.entries[b.dataset.p] = evD.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
           evD.entries[b.dataset.p].day = b.dataset.d; state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.g !== undefined) {
-          var evG = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evG) return;
+          var evG = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evG || (isPastEvent(evG.date) && !unlocked)) return;
           evG.entries[b.dataset.p] = evG.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
           evG.entries[b.dataset.p].guests = clampGuests(b.dataset.g); state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.a && unlocked) {
@@ -465,7 +517,7 @@
 
       eventsList.addEventListener("change", function (e) {
         var el = e.target; if (!el.dataset || !el.dataset.k) return;
-        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; }); if (!ev) return;
+        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
         ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
         ev.entries[el.dataset.p][el.dataset.k] = el.value.trim(); state.lastSeen[el.dataset.p] = new Date().toISOString();
         if (el.dataset.k === "equip" || el.dataset.k === "reason") isEditingDraft = false;
@@ -500,7 +552,7 @@
             if (!parsed || !Array.isArray(parsed.events)) return alert("Ungültiges Backup-Format.");
             if (!confirm("Aktuelle Daten mit dem Backup überschreiben?")) return;
             state.passcode = String(parsed.passcode || state.passcode || "2027"); state.lastSeen = parsed.lastSeen || {}; state.events = parsed.events;
-            pendingRemoteState = null; editingEventId = ""; render(); saveRemote(); alert("Backup wiederhergestellt.");
+            pendingRemoteState = null; editingEventId = ""; collapsedMap = {}; render(); saveRemote(); alert("Backup wiederhergestellt.");
           } catch (err) { alert("JSON konnte nicht gelesen werden."); }
         };
         r.readAsText(importFileInput.files[0]);
