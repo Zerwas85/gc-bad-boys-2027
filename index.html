@@ -72,6 +72,25 @@
     .field-row select, .field-row input { flex: 1 1 150px; font-size: 12px; }
     .reason-row { margin-top: 6px; }
     .reason-row input { width: 100%; font-size: 12px; }
+    .guests-box { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .guests-label { font-size: 11px; color: var(--muted); margin-right: 4px; }
+    .g-btn {
+      padding: 4px 8px; font-size: 11px; border-radius: 8px; min-width: 28px;
+      border-width: 1px; border-style: solid; opacity: 0.78;
+    }
+    .g-btn.active { opacity: 1; outline: 2px solid #ffffff; outline-offset: 1px; }
+    /* Eigene Farbe fuer jede Zahl von 0 bis 10 */
+    .g-c0  { background: rgba(100, 116, 139, 0.22); border-color: #64748b; color: #cbd5e1; }
+    .g-c1  { background: rgba(34, 197, 94, 0.22);  border-color: #22c55e; color: #86efac; }
+    .g-c2  { background: rgba(20, 184, 166, 0.22); border-color: #14b8a6; color: #5eead4; }
+    .g-c3  { background: rgba(6, 182, 212, 0.22);  border-color: #06b6d4; color: #67e8f9; }
+    .g-c4  { background: rgba(59, 130, 246, 0.24); border-color: #3b82f6; color: #93c5fd; }
+    .g-c5  { background: rgba(99, 102, 241, 0.24); border-color: #6366f1; color: #a5b4fc; }
+    .g-c6  { background: rgba(168, 85, 247, 0.24); border-color: #a855f7; color: #d8b4fe; }
+    .g-c7  { background: rgba(217, 70, 239, 0.24); border-color: #d946ef; color: #f5d0fe; }
+    .g-c8  { background: rgba(236, 72, 153, 0.24); border-color: #ec4899; color: #f9a8d4; }
+    .g-c9  { background: rgba(249, 115, 22, 0.24); border-color: #f97316; color: #fdba74; }
+    .g-c10 { background: rgba(234, 179, 8, 0.26);  border-color: #eab308; color: #fde047; }
     .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
     .cd { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.14); color: #fde047; font-variant-numeric: tabular-nums; }
     .g { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #86efac; }
@@ -146,6 +165,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span class="status"><strong>Angemeldet als:</strong> <span id="activePlayerLabel">–</span></span>
           <button id="switchPlayerBtn" type="button">Wechseln</button>
+          <button id="logoutBtn" type="button" class="danger">Abmelden</button>
           <button id="onlyYesBtn" type="button">Nur Zusagen</button>
           <button id="refreshBtn" type="button">Abgleichen</button>
         </div>
@@ -191,7 +211,6 @@
       var PLAYERS = ["Zerwas", "Junior", "Phil", "Chantal", "Chris"];
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
       var STORAGE_KEY = "gbb_2027_cache";
-      var PLAYER_KEY = "gbb_2027_player";
       var SEEN_COOLDOWN_MS = 5 * 60 * 1000;
 
       var state = {
@@ -208,6 +227,7 @@
           }
         ]
       };
+      // Beim Start bewusst leer, damit immer zuerst das Namens-Gate erscheint
       var activePlayer = "";
       var unlocked = false;
       var onlyYesFilter = false;
@@ -223,8 +243,6 @@
             state.lastSeen = state.lastSeen || {};
           }
         }
-        var savedPlayer = localStorage.getItem(PLAYER_KEY) || "";
-        if (PLAYERS.indexOf(savedPlayer) !== -1) activePlayer = savedPlayer;
       } catch (e) {}
 
       var identityGate = document.getElementById("identityGate");
@@ -302,12 +320,19 @@
         if (field) return "field-other";
         return "";
       }
+      function clampGuests(val) {
+        var n = parseInt(val, 10);
+        if (isNaN(n) || n < 0) return 0;
+        return n > 10 ? 10 : n;
+      }
       function getCounts(ev) {
         var entries = ev.entries || {};
-        var yes = 0, maybe = 0, no = 0;
+        var yes = 0, maybe = 0, no = 0, guests = 0;
         var fieldCounts = {};
         for (var i = 0; i < PLAYERS.length; i++) {
           var e = entries[PLAYERS[i]] || {};
+          var g = clampGuests(e.guests);
+          guests += g;
           if (e.vote === "yes") yes++;
           else if (e.vote === "maybe") maybe++;
           else if (e.vote === "no") no++;
@@ -325,10 +350,14 @@
         } else if (topCount > 0 && leaders.length > 1) {
           leaderHtml = '<span class="pill">Feld: Gleichstand (' + topCount + ")</span>";
         }
+        var guestPill = guests > 0
+          ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>"
+          : "";
         return {
-          yes: yes, maybe: maybe, no: no,
+          yes: yes, maybe: maybe, no: no, guests: guests,
           html: '<div class="ev-summary">' +
             '<span class="pill g">' + yes + ' Dabei</span>' +
+            guestPill +
             '<span class="pill y">' + maybe + ' Vielleicht</span>' +
             '<span class="pill r">' + no + ' Raus</span>' +
             leaderHtml + "</div>"
@@ -382,7 +411,7 @@
           var ev = state.events[i];
           ev.entries = ev.entries || {};
           var summary = getCounts(ev);
-          if (onlyYesFilter && summary.yes === 0) continue;
+          if (onlyYesFilter && (summary.yes + summary.guests) === 0) continue;
           visibleCount++;
 
           var cdHtml = ev.id === nextCdId
@@ -395,12 +424,14 @@
             "</div></div>" + summary.html;
 
           for (var j = 0; j < PLAYERS.length; j++) {
-            var p = PLAYERS[j], e = ev.entries[p] || { vote: "", field: "", need: "", equip: "", reason: "" };
+            var p = PLAYERS[j], e = ev.entries[p] || { vote: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+            var gNum = clampGuests(e.guests);
             var showReason = e.vote === "maybe" || e.vote === "no";
             var vPill = e.vote === "yes" ? '<span class="pill g">✓ Dabei</span>' :
               e.vote === "maybe" ? '<span class="pill y">? Vielleicht</span>' :
               e.vote === "no" ? '<span class="pill r">✕ Raus</span>' :
               '<span class="pill">– Offen</span>';
+            var gPill = gNum > 0 ? '<span class="pill g-c' + gNum + '">+' + gNum + (gNum === 1 ? " Gast" : " Gäste") + "</span>" : "";
             var fPill = e.field ? '<span class="pill ' + fieldClass(e.field) + '">✓ ' + esc(e.field) + "</span>" : '<span class="pill">– Feld offen</span>';
             var nPill = e.need === "ready" ? '<span class="pill g">✓ Alles klar</span>' :
               e.need === "paint" ? '<span class="pill r">! Brauche eine Kiste Paint</span>' :
@@ -412,14 +443,18 @@
             for (var k = 0; k < FIELDS.length; k++) opts += '<option value="' + esc(FIELDS[k]) + '"' + (e.field === FIELDS[k] ? " selected" : "") + ">" + esc(FIELDS[k]) + "</option>";
 
             html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' +
-              vPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
+              vPill + gPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
 
             if (unlocked || p === activePlayer) {
               html += '<div class="btn-row">' +
                 '<button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button>' +
                 '<button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button>' +
                 '<button type="button" class="btn-vote-no ' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>' +
-                '<div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select>' +
+                '<div class="guests-box"><span class="guests-label">Gäste:</span>';
+              for (var g = 0; g <= 10; g++) {
+                html += '<button type="button" class="g-btn g-c' + g + (gNum === g ? " active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-g="' + g + '">' + g + "</button>";
+              }
+              html += '</div><div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select>' +
                 '<select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need">' +
                 '<option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option>' +
                 '<option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option>' +
@@ -467,201 +502,4 @@
         var now = Date.now();
         var prev = Date.parse(state.lastSeen[player] || "");
         if (!forceSave && !isNaN(prev) && (now - prev) < SEEN_COOLDOWN_MS) return;
-        state.lastSeen[player] = new Date(now).toISOString();
-        saveCache();
-        saveRemote();
-      }
-
-      function applyRemoteRecord(record) {
-        state.passcode = String(record.passcode || "2027");
-        state.lastSeen = record.lastSeen || state.lastSeen || {};
-        state.events = record.events;
-        pendingRemoteState = null;
-        saveCache();
-        render();
-        setStatus("live synchron");
-      }
-
-      function loadRemote(forceApply) {
-        setStatus("lädt…");
-        var xhr = new XMLHttpRequest();
-        xhr.open("GET", BIN_URL + "/latest", true);
-        xhr.timeout = 8000;
-        xhr.setRequestHeader("X-Master-Key", MASTER_KEY);
-        xhr.onload = function () {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              var j = JSON.parse(xhr.responseText);
-              if (j && j.record && Array.isArray(j.record.events)) {
-                if (isEditingDraft && !forceApply) {
-                  pendingRemoteState = j.record;
-                  setStatus("Update bereit (Entwurf geschützt)", false);
-                  return;
-                }
-                applyRemoteRecord(j.record);
-                return;
-              }
-            } catch (e) {}
-          }
-          setStatus("lokaler Stand", false);
-        };
-        xhr.onerror = xhr.ontimeout = function () { setStatus("lokaler Stand", false); };
-        xhr.send();
-      }
-
-      gateGrid.addEventListener("click", function (e) {
-        var btn = e.target.closest("button[data-choose]");
-        if (!btn) return;
-        activePlayer = btn.dataset.choose;
-        try { localStorage.setItem(PLAYER_KEY, activePlayer); } catch (err) {}
-        render();
-        touchSeen(activePlayer, false);
-      });
-
-      document.getElementById("switchPlayerBtn").addEventListener("click", function () {
-        activePlayer = "";
-        unlocked = false;
-        isEditingDraft = false;
-        pendingRemoteState = null;
-        document.getElementById("adminBox").classList.remove("open");
-        try { localStorage.removeItem(PLAYER_KEY); } catch (err) {}
-        render();
-      });
-
-      onlyYesBtn.addEventListener("click", function () {
-        onlyYesFilter = !onlyYesFilter;
-        render();
-      });
-
-      syncStatus.addEventListener("click", function (e) {
-        if (e.target && e.target.id === "applyPendingBtn" && pendingRemoteState) {
-          isEditingDraft = false;
-          applyRemoteRecord(pendingRemoteState);
-        }
-      });
-
-      eventsList.addEventListener("focusin", function (e) {
-        var k = e.target && e.target.dataset && e.target.dataset.k;
-        if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) {
-          isEditingDraft = true;
-        }
-      });
-      eventsList.addEventListener("focusout", function (e) {
-        var k = e.target && e.target.dataset && e.target.dataset.k;
-        if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) {
-          isEditingDraft = false;
-          if (pendingRemoteState) setStatus("Update bereit (Entwurf geschützt)", false);
-        }
-      });
-
-      eventsList.addEventListener("click", function (e) {
-        var b = e.target.closest("button");
-        if (!b) return;
-        if (b.dataset.del && unlocked) {
-          if (!confirm("Spieltag wirklich löschen?")) return;
-          state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; });
-          render(); saveRemote();
-        } else if (b.dataset.v) {
-          var ev = state.events.find(function (x) { return x.id === b.dataset.ev; });
-          if (!ev) return;
-          ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", field: "", need: "", equip: "", reason: "" };
-          ev.entries[b.dataset.p].vote = b.dataset.v;
-          if (b.dataset.v === "yes") ev.entries[b.dataset.p].reason = "";
-          state.lastSeen[b.dataset.p] = new Date().toISOString();
-          render(); saveRemote();
-        } else if (b.dataset.a && unlocked) {
-          var ev2 = state.events.find(function (x) { return x.id === b.dataset.a; });
-          if (!ev2) return;
-          ev2.status = b.dataset.val;
-          render(); saveRemote();
-        }
-      });
-
-      eventsList.addEventListener("change", function (e) {
-        var el = e.target;
-        if (!el.dataset || !el.dataset.k) return;
-        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; });
-        if (!ev) return;
-        ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", field: "", need: "", equip: "", reason: "" };
-        ev.entries[el.dataset.p][el.dataset.k] = el.value.trim();
-        state.lastSeen[el.dataset.p] = new Date().toISOString();
-        if (el.dataset.k === "equip" || el.dataset.k === "reason") isEditingDraft = false;
-        render(); saveRemote();
-      });
-
-      document.getElementById("refreshBtn").addEventListener("click", function () {
-        loadRemote(false);
-        touchSeen(activePlayer, false);
-      });
-      document.getElementById("toggleAdminBtn").addEventListener("click", function () {
-        if (unlocked) return;
-        var c = prompt("Zugangscode eingeben:");
-        if (c === state.passcode) { unlocked = true; document.getElementById("adminBox").classList.add("open"); render(); }
-        else if (c !== null) alert("Falscher Code.");
-      });
-      document.getElementById("addEventBtn").addEventListener("click", function () {
-        if (!unlocked) return;
-        var d = document.getElementById("evDate").value, t = document.getElementById("evTitle").value.trim(), m = document.getElementById("evMode").value.trim() || "Paintball";
-        if (!d || !t) return alert("Bitte Datum und Titel ausfüllen.");
-        state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {} });
-        document.getElementById("evTitle").value = ""; document.getElementById("evMode").value = "";
-        render(); saveRemote();
-      });
-      document.getElementById("exportJsonBtn").addEventListener("click", function () {
-        if (!unlocked) return;
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "gc-bad-boys-2027-backup.json";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      });
-      document.getElementById("importJsonBtn").addEventListener("click", function () {
-        if (!unlocked) return;
-        importFileInput.value = "";
-        importFileInput.click();
-      });
-      importFileInput.addEventListener("change", function () {
-        if (!unlocked || !importFileInput.files || !importFileInput.files[0]) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          try {
-            var parsed = JSON.parse(String(reader.result || ""));
-            if (!parsed || !Array.isArray(parsed.events)) return alert("Ungültiges Backup-Format.");
-            if (!confirm("Aktuelle Daten mit dem Backup überschreiben?")) return;
-            state.passcode = String(parsed.passcode || state.passcode || "2027");
-            state.lastSeen = parsed.lastSeen || {};
-            state.events = parsed.events;
-            pendingRemoteState = null;
-            render();
-            saveRemote();
-            alert("Backup wiederhergestellt.");
-          } catch (err) {
-            alert("JSON konnte nicht gelesen werden.");
-          }
-        };
-        reader.readAsText(importFileInput.files[0]);
-      });
-      document.getElementById("savePassBtn").addEventListener("click", function () {
-        if (!unlocked) return;
-        var n = document.getElementById("newPassInput").value.trim();
-        if (n.length < 4) return alert("Bitte mindestens 4 Zeichen wählen.");
-        state.passcode = n; document.getElementById("newPassInput").value = "";
-        saveRemote(); alert("Zugangscode aktualisiert.");
-      });
-
-      render();
-      loadRemote(true);
-      setInterval(function () {
-        document.querySelectorAll("[data-cd]").forEach(function (el) { el.textContent = cdText(el.dataset.cd); });
-      }, 1000);
-      setInterval(function () {
-        if (!isEditingDraft) loadRemote(false);
-      }, 30000);
-    })();
-  </script>
-</body>
-</html>
+        state.lastSeen[player] = new Date(
