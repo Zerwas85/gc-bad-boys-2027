@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GC Bad Boys - Paintball Planung 2027</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#dc2626" />
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-
+  <title>GC Bad Boys – Paintball Planung 2027</title>
   <style>
     :root {
       --bg: #0e0e11; --card: #17171c; --card-2: #202027; --line: #32323d;
@@ -47,6 +42,42 @@
     .bar, .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
     }
+    .hero-banner {
+      background: linear-gradient(135deg, #1b1113 0%, #17171c 55%, #282008 100%);
+      border: 1px solid rgba(234, 179, 8, 0.48);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .hero-kicker {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #fde047; margin-bottom: 4px;
+    }
+    .hero-title { font-size: 18px; font-weight: 800; margin: 0 0 2px; }
+    .hero-cd {
+      font-size: 26px; font-weight: 800; color: #fde047;
+      font-variant-numeric: tabular-nums; margin: 8px 0 10px; line-height: 1.15;
+    }
+    .hero-cd.compact { font-size: 22px; margin: 6px 0 2px; }
+    .hero-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
+    }
+    .hero-tile {
+      background: rgba(14, 14, 17, 0.65); border: 1px solid #2e2e3a;
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .hero-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .hero-value { font-size: 13px; font-weight: 700; color: var(--text); }
+    .hero-names { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .name-chip {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card-2);
+    }
+    .name-chip.p-zerwas { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .name-chip.p-junior { border-color: rgba(59, 130, 246, 0.55); color: #93c5fd; }
+    .name-chip.p-phil { border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; }
+    .name-chip.p-chris { border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0; }
+    .name-chip.p-chantal { border-color: rgba(163, 230, 53, 0.55); color: #ecfccb; }
+
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .season-card { border-color: rgba(234, 179, 8, 0.32); }
     .event-card { border-color: rgba(234, 179, 8, 0.28); }
@@ -180,13 +211,18 @@
       </div>
     </div>
 
-    <div class="card gate-card" id="identityGate">
-      <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
-      <div class="hint">Mit deiner Auswahl bestätigst du deinen Besuch (zuletzt online) und schaltest deine Zeile frei.</div>
-      <div class="gate-grid" id="gateGrid"></div>
+    <div id="identityGateWrap">
+      <div class="hero-banner" id="gateHero"></div>
+      <div class="card gate-card" id="identityGate">
+        <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
+        <div class="hint">Mit deiner Auswahl bestätigst du deinen Besuch (zuletzt online) und schaltest deine Zeile frei.</div>
+        <div class="gate-grid" id="gateGrid"></div>
+      </div>
     </div>
 
     <div id="mainApp" class="hidden">
+      <div class="hero-banner" id="mainHero"></div>
+
       <div class="bar">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span class="status"><strong>Angemeldet als:</strong> <span id="activePlayerLabel">–</span></span>
@@ -263,7 +299,9 @@
         }
       } catch (e) {}
 
-      var identityGate = document.getElementById("identityGate");
+      var identityGateWrap = document.getElementById("identityGateWrap");
+      var gateHero = document.getElementById("gateHero");
+      var mainHero = document.getElementById("mainHero");
       var gateGrid = document.getElementById("gateGrid");
       var mainApp = document.getElementById("mainApp");
       var activePlayerLabel = document.getElementById("activePlayerLabel");
@@ -312,10 +350,14 @@
         }
         return upId || fbId || (state.events[0] ? state.events[0].id : "");
       }
+      function getNextEvent() {
+        var id = getNextCountdownEventId();
+        return state.events.find(function (x) { return x.id === id; }) || state.events[0] || null;
+      }
       function cdText(d) {
         var diff = eventStartTs(d) - Date.now(); if (isNaN(diff)) return ""; if (diff <= 0) return "Countdown abgeschlossen";
         var s = Math.floor(diff / 1000), pad = function (n) { return String(n).padStart(2, "0"); };
-        return "Noch " + Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s";
+        return Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s";
       }
       function playerClass(name) { return "p-" + String(name || "").toLowerCase(); }
       function fieldClass(field) {
@@ -327,11 +369,13 @@
       function clampGuests(val) { var n = parseInt(val, 10); return isNaN(n) || n < 0 ? 0 : (n > 10 ? 10 : n); }
       function getCounts(ev) {
         var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
-        var needs = [];
+        var needs = [], yesNames = [];
         for (var i = 0; i < PLAYERS.length; i++) {
           var p = PLAYERS[i], e = entries[p] || {};
           guests += clampGuests(e.guests);
-          if (e.vote === "yes") yes++; else if (e.vote === "maybe") maybe++; else if (e.vote === "no") no++;
+          if (e.vote === "yes") { yes++; yesNames.push(p); }
+          else if (e.vote === "maybe") maybe++;
+          else if (e.vote === "no") no++;
           if (e.day === "sat") sat++; else if (e.day === "sun") sun++; else if (e.day === "both") { sat++; sun++; }
           if (e.field) fieldCounts[e.field] = (fieldCounts[e.field] || 0) + 1;
           if (e.need === "paint") needs.push(p + ": Kiste Paint");
@@ -341,13 +385,51 @@
         var top = 0, leaders = [];
         Object.keys(fieldCounts).forEach(function (f) { var c = fieldCounts[f]; if (c > top) { top = c; leaders = [f]; } else if (c === top) leaders.push(f); });
         var leaderField = top > 0 && leaders.length === 1 ? leaders[0] : "";
+        var fieldLabel = top === 0 ? "noch offen" : (leaders.length === 1 ? leaders[0] + " (" + top + ")" : "Gleichstand (" + leaders.join(" / ") + ")");
+        var dayLabel = sat > sun && sat > 0 ? "Samstag (" + sat + ")" : (sun > sat && sun > 0 ? "Sonntag (" + sun + ")" : (sat > 0 && sat === sun ? "Gleichstand (" + sat + ")" : "noch offen"));
         var leaderHtml = top === 0 ? '<span class="pill">Feld: noch offen</span>' : (leaders.length === 1 ? '<span class="pill ' + fieldClass(leaders[0]) + '">Feld vorn: ' + esc(leaders[0]) + " (" + top + ")</span>" : '<span class="pill">Feld: Gleichstand (' + top + ")</span>");
         var dayHtml = sat > sun && sat > 0 ? '<span class="pill day-sat">Tag vorn: Sa (' + sat + ')</span>' : (sun > sat && sun > 0 ? '<span class="pill day-sun">Tag vorn: So (' + sun + ')</span>' : (sat > 0 && sat === sun ? '<span class="pill day-both">Tag: Gleichstand (' + sat + ')</span>' : '<span class="pill">Tag: offen</span>'));
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
         return {
-          yes: yes, maybe: maybe, no: no, guests: guests, leaderField: leaderField, needs: needs,
+          yes: yes, maybe: maybe, no: no, guests: guests, yesNames: yesNames,
+          leaderField: leaderField, fieldLabel: fieldLabel, dayLabel: dayLabel, needs: needs,
           html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
         };
+      }
+      function renderHeroes() {
+        var nextEv = getNextEvent();
+        if (!nextEv) {
+          gateHero.innerHTML = '<div class="hero-kicker">Nächster Spieltag</div><div class="hint">Noch kein Spieltag eingetragen.</div>';
+          mainHero.innerHTML = "";
+          return;
+        }
+        var sum = getCounts(nextEv);
+        var total = sum.yes + sum.guests;
+        var namesHtml = sum.yesNames.length > 0
+          ? sum.yesNames.map(function (n) { return '<span class="name-chip ' + playerClass(n) + '">' + esc(n) + '</span>'; }).join("")
+          : '<span class="hint">Noch niemand auf „Dabei“</span>';
+        var cdHtml = '<div class="hero-cd" data-cd="' + esc(nextEv.date) + '">' + esc(cdText(nextEv.date)) + '</div>';
+
+        gateHero.innerHTML =
+          '<div class="hero-kicker">Nächster Spieltag · Live-Stand</div>' +
+          '<div class="hero-title">' + esc(nextEv.title) + '</div>' +
+          '<div class="ev-meta">' + esc(fmtWeekend(nextEv.date)) + ' · ' + esc(nextEv.mode) + '</div>' +
+          cdHtml +
+          '<div class="hero-grid">' +
+            '<div class="hero-tile"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
+            '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
+            '<div class="hero-tile"><div class="hero-label">Bisher dabei (inkl. Gäste)</div><div class="hero-value">' + total + ' Personen (' + sum.yes + ' Team + ' + sum.guests + ' Gäste)</div></div>' +
+            '<div class="hero-tile"><div class="hero-label">Wer hat „Dabei“ geklickt</div><div class="hero-names">' + namesHtml + '</div></div>' +
+          '</div>';
+
+        mainHero.innerHTML =
+          '<div class="ev-head">' +
+            '<div>' +
+              '<div class="hero-kicker">Countdown bis zum nächsten Spieltag</div>' +
+              '<div class="hero-title" style="font-size:16px;">' + esc(nextEv.title) + ' · ' + esc(fmtWeekend(nextEv.date)) + '</div>' +
+            '</div>' +
+            '<div class="hero-cd compact" data-cd="' + esc(nextEv.date) + '">' + esc(cdText(nextEv.date)) + '</div>' +
+          '</div>';
       }
       function renderSeasonStats() {
         var pastCount = 0, fieldTotals = {};
@@ -383,9 +465,10 @@
       }
       function render() {
         state.lastSeen = state.lastSeen || {};
+        renderHeroes();
         renderGate();
-        if (!activePlayer) { identityGate.classList.remove("hidden"); mainApp.classList.add("hidden"); return; }
-        identityGate.classList.add("hidden"); mainApp.classList.remove("hidden");
+        if (!activePlayer) { identityGateWrap.classList.remove("hidden"); mainApp.classList.add("hidden"); return; }
+        identityGateWrap.classList.add("hidden"); mainApp.classList.remove("hidden");
         activePlayerLabel.textContent = activePlayer;
         renderSeasonStats();
         var nextCdId = getNextCountdownEventId(), html = "";
