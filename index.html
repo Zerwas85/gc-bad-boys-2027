@@ -403,6 +403,7 @@
         return field ? "field-other" : "";
       }
       function clampGuests(val) { var n = parseInt(val, 10); return isNaN(n) || n < 0 ? 0 : (n > 10 ? 10 : n); }
+      function makeEmptyEntry() { return { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0, askedGuests: "" }; }
       function getCounts(ev) {
         var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
         var needs = [], yesNames = [], outNames = [], openNames = [];
@@ -419,6 +420,7 @@
           else if (e.need === "ride") needs.push(p + ": Mitfahrt");
           else if (e.need === "equip") needs.push(p + ": Equipment");
         }
+        var chrisAsked = (entries.Chris && entries.Chris.askedGuests) || "";
         var top = 0, leaders = [];
         Object.keys(fieldCounts).forEach(function (f) { var c = fieldCounts[f]; if (c > top) { top = c; leaders = [f]; } else if (c === top) leaders.push(f); });
         var leaderField = top > 0 && leaders.length === 1 ? leaders[0] : "";
@@ -428,7 +430,8 @@
         var dayHtml = sat > sun && sat > 0 ? '<span class="pill day-sat">Tag vorn: Sa (' + sat + ')</span>' : (sun > sat && sun > 0 ? '<span class="pill day-sun">Tag vorn: So (' + sun + ')</span>' : (sat > 0 && sat === sun ? '<span class="pill day-both">Tag: Gleichstand (' + sat + ')</span>' : '<span class="pill">Tag: offen</span>'));
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
         return {
-          yes: yes, maybe: maybe, no: no, guests: guests, yesNames: yesNames, outNames: outNames, openNames: openNames,
+          yes: yes, maybe: maybe, no: no, guests: guests, chrisAsked: chrisAsked,
+          yesNames: yesNames, outNames: outNames, openNames: openNames,
           leaderField: leaderField, fieldLabel: fieldLabel, dayLabel: dayLabel, needs: needs,
           html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
         };
@@ -452,6 +455,7 @@
         var sum = getCounts(nextEv);
         var info = cdInfo(nextEv.date);
         var guestText = sum.guests === 1 ? "+ 1 Gast" : "+ " + sum.guests + " Gäste";
+        var chrisAskedText = sum.chrisAsked === "yes" ? "Ja (gefragt)" : (sum.chrisAsked === "no" ? "Nein (noch nicht)" : "noch offen");
         var namesHtml = sum.yesNames.length > 0
           ? sum.yesNames.map(function (n) { return '<span class="name-chip ' + playerClass(n) + '">' + esc(n) + '</span>'; }).join("")
           : '<span class="hint">Noch niemand auf „Dabei“</span>';
@@ -469,7 +473,8 @@
             '<div class="hero-tile"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
-            '<div class="hero-tile"><div class="hero-label">Wer hat „Dabei“ geklickt</div><div class="hero-names">' + namesHtml + '</div></div>' +
+            '<div class="hero-tile"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
+            '<div class="hero-tile" style="grid-column:1 / -1;"><div class="hero-label">Wer hat „Dabei“ geklickt</div><div class="hero-names">' + namesHtml + '</div></div>' +
           '</div>';
 
         var hasShame = sum.outNames.length > 0;
@@ -490,7 +495,7 @@
           '<div class="ev-head">' +
             '<div>' +
               '<div class="hero-kicker">Countdown bis zum nächsten Spieltag</div>' +
-              '<div class="hero-title" style="font-size:16px;">' + esc(nextEv.title) + ' · ' + esc(fmtWeekend(nextEv.date)) + '</div>' +
+              '<div class="hero-title" style="font-size:16px;">' + esc(nextEv.title) + ' · ' + esc(fmtWeekend(nextEv.date)) + ' · Chris Gäste angefragt: ' + esc(chrisAskedText) + '</div>' +
             '</div>' +
             '<div class="hero-cd compact ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
           '</div>' +
@@ -560,23 +565,30 @@
 
           if (!collapsed) {
             for (var j = 0; j < PLAYERS.length; j++) {
-              var p = PLAYERS[j], e = ev.entries[p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+              var p = PLAYERS[j], e = ev.entries[p] || makeEmptyEntry();
               var gNum = clampGuests(e.guests), showReason = e.vote === "maybe" || e.vote === "no";
               var vPill = e.vote === "yes" ? '<span class="pill g">✓ Dabei</span>' : (e.vote === "maybe" ? '<span class="pill y">? Vielleicht</span>' : (e.vote === "no" ? '<span class="pill r">✕ Raus</span>' : '<span class="pill">– Offen</span>'));
               var dPill = e.day === "sat" ? '<span class="pill day-sat">Sa</span>' : (e.day === "sun" ? '<span class="pill day-sun">So</span>' : (e.day === "both" ? '<span class="pill day-both">Sa/So egal</span>' : ""));
               var gPill = gNum > 0 ? '<span class="pill g-c' + gNum + '">+' + gNum + (gNum === 1 ? " Gast" : " Gäste") + "</span>" : "";
+              var askedPill = p === "Chris"
+                ? (e.askedGuests === "yes" ? '<span class="pill g">✓ Andere gefragt</span>' : (e.askedGuests === "no" ? '<span class="pill r">✕ Andere nicht gefragt</span>' : '<span class="pill">– Gäste-Frage offen</span>'))
+                : "";
               var fPill = e.field ? '<span class="pill ' + fieldClass(e.field) + '">✓ ' + esc(e.field) + "</span>" : '<span class="pill">– Feld offen</span>';
               var nPill = e.need === "ready" ? '<span class="pill g">✓ Alles klar</span>' : (e.need === "paint" ? '<span class="pill r">! Brauche eine Kiste Paint</span>' : (e.need === "ride" ? '<span class="pill r">! Suche Mitfahrt</span>' : (e.need === "equip" ? '<span class="pill r">! Benötige Equipment</span>' : '<span class="pill">– Bedarf offen</span>')));
               var rPill = (showReason && e.reason) ? '<span class="pill">Grund: ' + esc(e.reason) + "</span>" : "";
               var opts = '<option value="">Feld wählen…</option>' + FIELDS.map(function (f) { return '<option value="' + esc(f) + '"' + (e.field === f ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("");
 
-              html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' + vPill + dPill + gPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
+              html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' + vPill + dPill + gPill + askedPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
               if ((!past && p === activePlayer) || unlocked) {
                 html += '<div class="btn-row"><button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button><button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button><button type="button" class="btn-vote-no ' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>';
                 html += '<div class="day-box"><span class="guests-label">Wunschtag:</span><button type="button" class="btn-day btn-day-sat ' + (e.day === "sat" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sat">Samstag</button><button type="button" class="btn-day btn-day-sun ' + (e.day === "sun" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sun">Sonntag</button><button type="button" class="btn-day btn-day-both ' + (e.day === "both" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="both">Egal</button></div>';
                 html += '<div class="guests-box"><span class="guests-label">Gäste:</span>';
                 for (var g = 0; g <= 10; g++) html += '<button type="button" class="g-btn g-c' + g + (gNum === g ? " active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-g="' + g + '">' + g + "</button>";
-                html += '</div><div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need"><option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option><option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option><option value="ride"' + (e.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option><option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select><input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
+                html += "</div>";
+                if (p === "Chris") {
+                  html += '<div class="day-box"><span class="guests-label">Andere gefragt:</span><button type="button" class="btn-day btn-vote-yes ' + (e.askedGuests === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-asked="yes">Ja</button><button type="button" class="btn-day btn-vote-no ' + (e.askedGuests === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-asked="no">Nein</button></div>';
+                }
+                html += '<div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need"><option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option><option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option><option value="ride"' + (e.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option><option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select><input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
                 if (showReason) html += '<div class="reason-row"><input type="text" placeholder="Kurzgrund (Spätschicht, Wetter, Geld – optional)" value="' + esc(e.reason) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="reason" /></div>';
               }
               html += "</div>";
@@ -650,18 +662,23 @@
           if (!confirm("Spieltag wirklich löschen?")) return;
           if (editingEventId === b.dataset.del) editingEventId = "";
           state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; }); render(); saveRemote();
+        } else if (b.dataset.asked) {
+          var evA = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evA || (isPastEvent(evA.date) && !unlocked)) return;
+          evA.entries.Chris = evA.entries.Chris || makeEmptyEntry();
+          evA.entries.Chris.askedGuests = (evA.entries.Chris.askedGuests === b.dataset.asked) ? "" : b.dataset.asked;
+          state.lastSeen.Chris = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.v) {
           var ev = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
-          ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+          ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || makeEmptyEntry();
           ev.entries[b.dataset.p].vote = b.dataset.v; if (b.dataset.v === "yes") ev.entries[b.dataset.p].reason = "";
           state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.d) {
           var evD = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evD || (isPastEvent(evD.date) && !unlocked)) return;
-          evD.entries[b.dataset.p] = evD.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+          evD.entries[b.dataset.p] = evD.entries[b.dataset.p] || makeEmptyEntry();
           evD.entries[b.dataset.p].day = b.dataset.d; state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.g !== undefined) {
           var evG = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evG || (isPastEvent(evG.date) && !unlocked)) return;
-          evG.entries[b.dataset.p] = evG.entries[b.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+          evG.entries[b.dataset.p] = evG.entries[b.dataset.p] || makeEmptyEntry();
           evG.entries[b.dataset.p].guests = clampGuests(b.dataset.g); state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
         } else if (b.dataset.a && unlocked) {
           var ev2 = state.events.find(function (x) { return x.id === b.dataset.a; }); if (!ev2) return;
@@ -672,7 +689,7 @@
       eventsList.addEventListener("change", function (e) {
         var el = e.target; if (!el.dataset || !el.dataset.k) return;
         var ev = state.events.find(function (x) { return x.id === el.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
-        ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0 };
+        ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || makeEmptyEntry();
         ev.entries[el.dataset.p][el.dataset.k] = el.value.trim(); state.lastSeen[el.dataset.p] = new Date().toISOString();
         if (el.dataset.k === "equip" || el.dataset.k === "reason") isEditingDraft = false;
         render(); saveRemote();
