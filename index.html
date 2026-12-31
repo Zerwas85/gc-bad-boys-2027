@@ -54,10 +54,24 @@
     }
     .hero-title { font-size: 18px; font-weight: 800; margin: 0 0 2px; }
     .hero-cd {
-      font-size: 26px; font-weight: 800; color: #fde047;
+      font-size: 26px; font-weight: 800;
       font-variant-numeric: tabular-nums; margin: 8px 0 10px; line-height: 1.15;
+      display: inline-block; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--line);
     }
-    .hero-cd.compact { font-size: 22px; margin: 6px 0 2px; }
+    .hero-cd.compact { font-size: 20px; margin: 4px 0 2px; padding: 3px 10px; }
+    .cd-gray { color: #cbd5e1; background: rgba(100, 116, 139, 0.2); border-color: rgba(148, 163, 184, 0.45); }
+    .cd-red { color: #fca5a5; background: rgba(214, 40, 40, 0.22); border-color: rgba(239, 68, 68, 0.75); animation: pulseSlow 2.6s ease-in-out infinite; }
+    .cd-yellow { color: #fef08a; background: rgba(234, 179, 8, 0.22); border-color: rgba(234, 179, 8, 0.8); animation: pulseMed 1.3s ease-in-out infinite; }
+    .cd-green { color: #86efac; background: rgba(34, 197, 94, 0.22); border-color: rgba(34, 197, 94, 0.85); animation: pulseFast 0.65s ease-in-out infinite; }
+    @keyframes pulseSlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.62; transform: scale(0.985); } }
+    @keyframes pulseMed { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.975); } }
+    @keyframes pulseFast { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.48; transform: scale(0.96); } }
+
+    .hero-remind {
+      margin: 0 0 10px; font-size: 12px; color: #fde68a;
+      background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 9px; padding: 6px 10px;
+    }
     .hero-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
     }
@@ -77,6 +91,21 @@
     .name-chip.p-phil { border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; }
     .name-chip.p-chris { border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0; }
     .name-chip.p-chantal { border-color: rgba(163, 230, 53, 0.55); color: #ecfccb; }
+
+    .shame-card {
+      background: #1a1114; border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .shame-card.has-shame {
+      border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+      animation: shameGlow 1.6s ease-in-out infinite;
+    }
+    @keyframes shameGlow {
+      0%, 100% { background: #1d0e12; border-color: #ef4444; }
+      50% { background: #361017; border-color: #fca5a5; }
+    }
+    .shame-title { font-size: 12px; font-weight: 800; color: #fca5a5; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+    .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .season-card { border-color: rgba(234, 179, 8, 0.32); }
@@ -213,6 +242,7 @@
 
     <div id="identityGateWrap">
       <div class="hero-banner" id="gateHero"></div>
+      <div class="shame-card" id="shameBox"></div>
       <div class="card gate-card" id="identityGate">
         <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
         <div class="hint">Mit deiner Auswahl bestätigst du deinen Besuch (zuletzt online) und schaltest deine Zeile frei.</div>
@@ -301,6 +331,7 @@
 
       var identityGateWrap = document.getElementById("identityGateWrap");
       var gateHero = document.getElementById("gateHero");
+      var shameBox = document.getElementById("shameBox");
       var mainHero = document.getElementById("mainHero");
       var gateGrid = document.getElementById("gateGrid");
       var mainApp = document.getElementById("mainApp");
@@ -354,10 +385,15 @@
         var id = getNextCountdownEventId();
         return state.events.find(function (x) { return x.id === id; }) || state.events[0] || null;
       }
-      function cdText(d) {
-        var diff = eventStartTs(d) - Date.now(); if (isNaN(diff)) return ""; if (diff <= 0) return "Countdown abgeschlossen";
+      function cdInfo(d) {
+        var diff = eventStartTs(d) - Date.now();
+        if (isNaN(diff)) return { text: "", cls: "cd-gray" };
+        if (diff <= 0) return { text: "Countdown abgeschlossen", cls: "cd-gray" };
+        var daysLeft = diff / 86400000;
+        var cls = daysLeft < 10 ? "cd-green" : (daysLeft < 20 ? "cd-yellow" : (daysLeft <= 30 ? "cd-red" : "cd-gray"));
         var s = Math.floor(diff / 1000), pad = function (n) { return String(n).padStart(2, "0"); };
-        return Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s";
+        var text = Math.floor(s / 86400) + "T " + pad(Math.floor((s % 86400) / 3600)) + "h " + pad(Math.floor((s % 3600) / 60)) + "m " + pad(s % 60) + "s";
+        return { text: text, cls: cls };
       }
       function playerClass(name) { return "p-" + String(name || "").toLowerCase(); }
       function fieldClass(field) {
@@ -369,13 +405,14 @@
       function clampGuests(val) { var n = parseInt(val, 10); return isNaN(n) || n < 0 ? 0 : (n > 10 ? 10 : n); }
       function getCounts(ev) {
         var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
-        var needs = [], yesNames = [];
+        var needs = [], yesNames = [], outNames = [], openNames = [];
         for (var i = 0; i < PLAYERS.length; i++) {
           var p = PLAYERS[i], e = entries[p] || {};
           guests += clampGuests(e.guests);
           if (e.vote === "yes") { yes++; yesNames.push(p); }
           else if (e.vote === "maybe") maybe++;
-          else if (e.vote === "no") no++;
+          else if (e.vote === "no") { no++; outNames.push(p); }
+          else openNames.push(p);
           if (e.day === "sat") sat++; else if (e.day === "sun") sun++; else if (e.day === "both") { sat++; sun++; }
           if (e.field) fieldCounts[e.field] = (fieldCounts[e.field] || 0) + 1;
           if (e.need === "paint") needs.push(p + ": Kiste Paint");
@@ -391,36 +428,63 @@
         var dayHtml = sat > sun && sat > 0 ? '<span class="pill day-sat">Tag vorn: Sa (' + sat + ')</span>' : (sun > sat && sun > 0 ? '<span class="pill day-sun">Tag vorn: So (' + sun + ')</span>' : (sat > 0 && sat === sun ? '<span class="pill day-both">Tag: Gleichstand (' + sat + ')</span>' : '<span class="pill">Tag: offen</span>'));
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
         return {
-          yes: yes, maybe: maybe, no: no, guests: guests, yesNames: yesNames,
+          yes: yes, maybe: maybe, no: no, guests: guests, yesNames: yesNames, outNames: outNames, openNames: openNames,
           leaderField: leaderField, fieldLabel: fieldLabel, dayLabel: dayLabel, needs: needs,
           html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
         };
+      }
+      function updateCountdowns() {
+        document.querySelectorAll("[data-cd]").forEach(function (el) {
+          var info = cdInfo(el.dataset.cd);
+          el.textContent = info.text;
+          el.classList.remove("cd-gray", "cd-red", "cd-yellow", "cd-green");
+          el.classList.add(info.cls);
+        });
       }
       function renderHeroes() {
         var nextEv = getNextEvent();
         if (!nextEv) {
           gateHero.innerHTML = '<div class="hero-kicker">Nächster Spieltag</div><div class="hint">Noch kein Spieltag eingetragen.</div>';
+          shameBox.classList.add("hidden");
           mainHero.innerHTML = "";
           return;
         }
         var sum = getCounts(nextEv);
-        var total = sum.yes + sum.guests;
+        var info = cdInfo(nextEv.date);
+        var guestText = sum.guests === 1 ? "+ 1 Gast" : "+ " + sum.guests + " Gäste";
         var namesHtml = sum.yesNames.length > 0
           ? sum.yesNames.map(function (n) { return '<span class="name-chip ' + playerClass(n) + '">' + esc(n) + '</span>'; }).join("")
           : '<span class="hint">Noch niemand auf „Dabei“</span>';
-        var cdHtml = '<div class="hero-cd" data-cd="' + esc(nextEv.date) + '">' + esc(cdText(nextEv.date)) + '</div>';
+        var remindHtml = sum.openNames.length > 0
+          ? '<div class="hero-remind"><strong>Erinnerung:</strong> Noch ausstehend für diesen Termin: ' + esc(sum.openNames.join(", ")) + '</div>'
+          : '';
 
         gateHero.innerHTML =
           '<div class="hero-kicker">Nächster Spieltag · Live-Stand</div>' +
           '<div class="hero-title">' + esc(nextEv.title) + '</div>' +
           '<div class="ev-meta">' + esc(fmtWeekend(nextEv.date)) + ' · ' + esc(nextEv.mode) + '</div>' +
-          cdHtml +
+          '<div class="hero-cd ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
+          remindHtml +
           '<div class="hero-grid">' +
             '<div class="hero-tile"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
-            '<div class="hero-tile"><div class="hero-label">Bisher dabei (inkl. Gäste)</div><div class="hero-value">' + total + ' Personen (' + sum.yes + ' Team + ' + sum.guests + ' Gäste)</div></div>' +
+            '<div class="hero-tile"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Wer hat „Dabei“ geklickt</div><div class="hero-names">' + namesHtml + '</div></div>' +
           '</div>';
+
+        var hasShame = sum.outNames.length > 0;
+        shameBox.classList.remove("hidden");
+        shameBox.classList.toggle("has-shame", hasShame);
+        var shameChips = hasShame
+          ? sum.outNames.map(function (n) { return '<span class="name-chip ' + playerClass(n) + '">' + esc(n) + '</span>'; }).join("")
+          : '<span class="hint">Keiner raus – aktuell keine Schande.</span>';
+        var openChips = sum.openNames.length > 0
+          ? sum.openNames.map(function (n) { return '<span class="name-chip ' + playerClass(n) + '">' + esc(n) + '</span>'; }).join("")
+          : '<span class="hint">Alle haben abgestimmt.</span>';
+        shameBox.innerHTML =
+          '<div class="shame-title">Spieler der Schande (Raus)</div>' +
+          '<div class="hero-names">' + shameChips + '</div>' +
+          '<div class="open-line"><strong>Noch nicht geäußert:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + openChips + '</span></div>';
 
         mainHero.innerHTML =
           '<div class="ev-head">' +
@@ -428,8 +492,9 @@
               '<div class="hero-kicker">Countdown bis zum nächsten Spieltag</div>' +
               '<div class="hero-title" style="font-size:16px;">' + esc(nextEv.title) + ' · ' + esc(fmtWeekend(nextEv.date)) + '</div>' +
             '</div>' +
-            '<div class="hero-cd compact" data-cd="' + esc(nextEv.date) + '">' + esc(cdText(nextEv.date)) + '</div>' +
-          '</div>';
+            '<div class="hero-cd compact ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
+          '</div>' +
+          (sum.openNames.length > 0 ? '<div class="hero-remind" style="margin:8px 0 0;"><strong>Erinnerung:</strong> Noch ausstehend: ' + esc(sum.openNames.join(", ")) + '</div>' : '');
       }
       function renderSeasonStats() {
         var pastCount = 0, fieldTotals = {};
@@ -478,7 +543,8 @@
           var past = isPastEvent(ev.date);
           var collapsed = isCollapsed(ev, nextCdId);
           var sum = getCounts(ev);
-          var cdHtml = (!past && ev.id === nextCdId) ? '<span class="pill cd" data-cd="' + esc(ev.date) + '">' + esc(cdText(ev.date)) + "</span>" : "";
+          var info = cdInfo(ev.date);
+          var cdHtml = (!past && ev.id === nextCdId) ? '<span class="pill cd ' + info.cls + '" data-cd="' + esc(ev.date) + '">' + esc(info.text) + "</span>" : "";
           var pastPill = past ? '<span class="pill past-pill">Beendet (gesperrt)</span>' : "";
           var adminBtns = unlocked ? '<button type="button" data-edit="' + esc(ev.id) + '">' + (editingEventId === ev.id ? "Abbrechen" : "Bearbeiten") + '</button><button type="button" class="danger" data-del="' + esc(ev.id) + '">Löschen</button>' : "";
           var editBox = (unlocked && editingEventId === ev.id) ? '<div class="edit-box"><div class="grid"><input type="date" id="editDate_' + esc(ev.id) + '" value="' + esc(ev.date) + '" /><input type="text" id="editTitle_' + esc(ev.id) + '" value="' + esc(ev.title) + '" /><input type="text" id="editMode_' + esc(ev.id) + '" value="' + esc(ev.mode) + '" /></div><button type="button" class="primary" data-save-edit="' + esc(ev.id) + '">Änderungen speichern</button></div>' : "";
@@ -654,7 +720,7 @@
 
       render();
       loadRemote(true);
-      setInterval(function () { document.querySelectorAll("[data-cd]").forEach(function (el) { el.textContent = cdText(el.dataset.cd); }); }, 1000);
+      setInterval(updateCountdowns, 1000);
       setInterval(function () { if (!isEditingDraft && !editingEventId) loadRemote(false); }, 30000);
     })();
   </script>
