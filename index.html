@@ -105,32 +105,57 @@
     }
 
     .shame-card {
+      position: relative; overflow: hidden;
       background: #1a1114; border: 1px solid rgba(239, 68, 68, 0.45);
       border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
     }
     .shame-card.has-shame {
-      border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+      border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 0 18px rgba(239, 68, 68, 0.22);
       animation: shameGlow 1.6s ease-in-out infinite;
+    }
+    .shame-card.has-shame::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ef4444 0px, #ef4444 8px,
+        #eab308 8px, #eab308 16px
+      );
+      animation: hazardSlide 1.4s linear infinite;
+    }
+    @keyframes hazardSlide {
+      0% { background-position: 0 0; }
+      100% { background-position: 32px 0; }
     }
     @keyframes shameGlow {
       0%, 100% { background: #1d0e12; border-color: #ef4444; }
       50% { background: #361017; border-color: #fca5a5; }
     }
-    .shame-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .shame-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; padding-top: 2px; }
+    .shame-head-left { display: flex; align-items: center; gap: 7px; }
     .shame-beacon {
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 7px;
       background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.7);
-      animation: beaconBlink 0.9s ease-in-out infinite;
+      animation: beaconBlink 0.75s ease-in-out infinite;
     }
+    .shame-beacon.alt { animation-delay: 0.37s; }
     @keyframes beaconBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 0.25; transform: scale(0.9); }
     }
     .shame-title { font-size: 12px; font-weight: 800; color: #fca5a5; letter-spacing: 0.04em; text-transform: uppercase; }
+    .shame-count {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(234, 179, 8, 0.18); border: 1px solid rgba(234, 179, 8, 0.65); color: #fde047;
+    }
     .wanted-ticker {
       margin-top: 7px; font-size: 12px; color: #fecaca;
-      background: rgba(14, 14, 17, 0.65); border: 1px dashed rgba(248, 113, 113, 0.45);
+      background: rgba(14, 14, 17, 0.72); border: 1px dashed rgba(248, 113, 113, 0.55);
+      border-radius: 8px; padding: 6px 9px;
+    }
+    .reason-note {
+      margin-top: 6px; font-size: 12px; color: #fde68a;
+      background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.35);
       border-radius: 8px; padding: 5px 9px;
     }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -343,7 +368,16 @@
         "Angeblich superwichtige Termine im Leben 😄",
         "Prioritäten neu gewürfelt – Paintball war wohl nicht oben 😉",
         "Ausrede in Arbeit, Paintball-Kiste bleibt zu 😅",
-        "Feld ruft, aber der Stuhl klebt heute 🙂"
+        "Feld ruft, aber der Stuhl klebt heute 🙂",
+        "Steckt bestimmt im geheimen Sofaeinsatz 🛋️😉",
+        "Hat den Markierer heute nur streichelnd angeschaut 😄",
+        "Wetter-App gelesen und direkt Panik bekommen 😅",
+        "Angeblich im Krisengespräch mit dem Kühlschrank 😉",
+        "Verhandelt noch mit dem inneren Schweinehund 🙂",
+        "Sagt 'nein', meint aber eigentlich 'ich hab Angst vor den Treffern' 😂",
+        "Taktischer Rückzug noch vor dem ersten Chrono-Schuss 😉",
+        "Hat das Wort 'MagFed' gehört und sich versteckt 😄",
+        "Vermisst auf der Anfahrt nach Löhme – letzte Sichtung: Couch 😉"
       ];
 
       var state = {
@@ -441,13 +475,16 @@
       function makeEmptyEntry() { return { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0, askedGuests: "" }; }
       function getCounts(ev) {
         var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
-        var needs = [], yesNames = [], maybeNames = [], outNames = [], openNames = [];
+        var needs = [], yesNames = [], maybeNames = [], outNames = [], outReasons = [], openNames = [];
         for (var i = 0; i < PLAYERS.length; i++) {
           var p = PLAYERS[i], e = entries[p] || {};
           guests += clampGuests(e.guests);
           if (e.vote === "yes") { yes++; yesNames.push(p); }
           else if (e.vote === "maybe") { maybe++; maybeNames.push(p); }
-          else if (e.vote === "no") { no++; outNames.push(p); }
+          else if (e.vote === "no") {
+            no++; outNames.push(p);
+            outReasons.push(e.reason ? (p + ": „" + e.reason + "“") : (p + ": (nicht mal 'ne Ausrede hinterlegt)"));
+          }
           else openNames.push(p);
           if (e.day === "sat") sat++; else if (e.day === "sun") sun++; else if (e.day === "both") { sat++; sun++; }
           if (e.field) fieldCounts[e.field] = (fieldCounts[e.field] || 0) + 1;
@@ -466,7 +503,7 @@
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
         return {
           yes: yes, maybe: maybe, no: no, guests: guests, chrisAsked: chrisAsked,
-          yesNames: yesNames, maybeNames: maybeNames, outNames: outNames, openNames: openNames,
+          yesNames: yesNames, maybeNames: maybeNames, outNames: outNames, outReasons: outReasons, openNames: openNames,
           leaderField: leaderField, fieldLabel: fieldLabel, dayLabel: dayLabel, needs: needs,
           html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
         };
@@ -523,14 +560,23 @@
         var shameChips = renderChips(sum.outNames, "chip-pulse-fast", "Keiner raus – aktuell keine Schande.");
         var combinedPending = sum.maybeNames.concat(sum.openNames);
         var pendingChips = renderChips(combinedPending, "chip-pulse-fast", "Alle haben abgestimmt.");
-        var beaconHtml = hasShame ? '<span class="shame-beacon" title="Warnung">☢</span>' : '';
+        var beaconHtml = hasShame
+          ? '<span class="shame-beacon" title="Warnung">☢</span><span class="shame-beacon alt" title="Alarm">🚨</span>'
+          : '';
+        var countBadge = hasShame
+          ? '<span class="shame-count">' + sum.outNames.length + '× gekniffen</span>'
+          : '';
         var tickerHtml = hasShame
           ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + '</div>'
           : '';
+        var reasonHtml = hasShame
+          ? '<div class="reason-note"><strong>Ausreden-Check:</strong> ' + esc(sum.outReasons.join(" · ")) + '</div>'
+          : '';
         shameBox.innerHTML =
-          '<div class="shame-head">' + beaconHtml + '<div class="shame-title">Spieler der Schande (Raus)</div></div>' +
+          '<div class="shame-head"><div class="shame-head-left">' + beaconHtml + '<div class="shame-title">Spieler der Schande (Raus)</div></div>' + countBadge + '</div>' +
           '<div class="hero-names">' + shameChips + '</div>' +
           tickerHtml +
+          reasonHtml +
           '<div class="open-line"><strong>Vielleicht / noch nicht abgestimmt:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + pendingChips + '</span></div>';
 
         mainHero.innerHTML =
