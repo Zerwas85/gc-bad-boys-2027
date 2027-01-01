@@ -73,8 +73,24 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
     }
     .hero-tile {
-      background: rgba(14, 14, 17, 0.65); border: 1px solid #2e2e3a;
-      border-radius: 10px; padding: 8px 10px;
+      background: rgba(14, 14, 17, 0.78); border: 1px solid #2e2e3a;
+      border-radius: 10px; padding: 9px 11px;
+    }
+    .hero-tile.tile-field {
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.48), rgba(14, 24, 18, 0.86));
+      border-color: rgba(74, 222, 128, 0.58);
+    }
+    .hero-tile.tile-day {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.48), rgba(49, 24, 102, 0.44));
+      border-color: rgba(129, 140, 248, 0.62);
+    }
+    .hero-tile.tile-att {
+      background: linear-gradient(135deg, rgba(21, 128, 61, 0.45), rgba(161, 98, 7, 0.35));
+      border-color: rgba(250, 204, 21, 0.62);
+    }
+    .hero-tile.tile-guests {
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.46), rgba(120, 53, 15, 0.62));
+      border-color: rgba(251, 191, 36, 0.62);
     }
     .hero-tile.hall-of-honor {
       position: relative; overflow: hidden;
@@ -113,8 +129,8 @@
       border-radius: 10px; padding: 9px 12px;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
-    .hero-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .hero-value { font-size: 13px; font-weight: 700; color: var(--text); }
+    .hero-label { font-size: 11px; color: #e2e8f0; opacity: 0.88; margin-bottom: 3px; }
+    .hero-value { font-size: 13px; font-weight: 800; color: #ffffff; }
     .hero-names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .name-chip {
       font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
@@ -147,17 +163,10 @@
     }
     .shame-card.has-shame::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #ef4444 0px, #ef4444 8px,
-        #eab308 8px, #eab308 16px
-      );
+      background: repeating-linear-gradient(-45deg, #ef4444 0px, #ef4444 8px, #eab308 8px, #eab308 16px);
       animation: hazardSlide 1.4s linear infinite;
     }
-    @keyframes hazardSlide {
-      0% { background-position: 0 0; }
-      100% { background-position: 32px 0; }
-    }
+    @keyframes hazardSlide { 0% { background-position: 0 0; } 100% { background-position: 32px 0; } }
     @keyframes shameGlow {
       0%, 100% { background: #1d0e12; border-color: #ef4444; }
       50% { background: #361017; border-color: #fca5a5; }
@@ -171,10 +180,7 @@
       animation: beaconBlink 0.75s ease-in-out infinite;
     }
     .shame-beacon.alt { animation-delay: 0.37s; }
-    @keyframes beaconBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.25; transform: scale(0.9); }
-    }
+    @keyframes beaconBlink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.9); } }
     .shame-title { font-size: 12px; font-weight: 800; color: #fca5a5; letter-spacing: 0.04em; text-transform: uppercase; }
     .shame-count {
       font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
@@ -190,6 +196,11 @@
       background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.35);
       border-radius: 8px; padding: 5px 9px;
     }
+    .mod-comment-note {
+      margin-top: 5px; font-size: 12px; color: #fef08a;
+      background: rgba(214, 40, 40, 0.18); border-left: 3px solid #facc15;
+      border-radius: 6px; padding: 5px 9px;
+    }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
@@ -198,49 +209,59 @@
     .event-card.is-past { border-color: rgba(148, 163, 184, 0.35); background: #141419; }
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
-    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-top: 12px; }
-    .gate-btn {
-      position: relative; padding: 13px 12px; border-radius: 12px; text-align: left;
-      background: var(--card-2); border: 2px solid var(--line); transition: transform 0.15s ease;
+    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-top: 12px; }
+
+    /* Tiefschwarze Namens-Buttons mit dickem umlaufendem Farbverlauf in Spielerfarbe */
+    @property --sweep-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
     }
-    .gate-btn:hover { transform: translateY(-1px); }
+    @keyframes sweepSpin {
+      to { --sweep-angle: 360deg; }
+    }
+    .gate-btn {
+      position: relative; z-index: 0; padding: 4px; border-radius: 14px; text-align: left;
+      background: conic-gradient(from var(--sweep-angle), var(--g-c1), var(--g-c2), var(--g-c3), var(--g-c2), var(--g-c1));
+      border: none; transition: transform 0.15s ease;
+      animation: sweepSpin 3.4s linear infinite;
+    }
+    .gate-btn:hover { transform: translateY(-2px); }
+    .gate-btn-inner {
+      display: block; width: 100%; height: 100%;
+      background: #07070a; border-radius: 11px; padding: 11px 12px;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+    }
+    .gate-btn.p-zerwas  { --g-c1: #7f1d1d; --g-c2: #ef4444; --g-c3: #fca5a5; }
+    .gate-btn.p-junior  { --g-c1: #1e3a8a; --g-c2: #3b82f6; --g-c3: #93c5fd; }
+    .gate-btn.p-phil    { --g-c1: #581c87; --g-c2: #a855f7; --g-c3: #e9d5ff; }
+    .gate-btn.p-chantal { --g-c1: #3f6212; --g-c2: #a3e635; --g-c3: #ecfccb; }
+    .gate-btn.p-chris   { --g-c1: #14532d; --g-c2: #4ade80; --g-c3: #dcfce7; }
     .gate-btn strong { display: block; font-size: 15px; }
     .gate-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
     .gate-record { font-size: 11px; font-weight: 800; margin-top: 5px !important; }
 
-    /* LED-Rahmen für Jahres-Quote */
-    .led-neutral { border-color: rgba(148, 163, 184, 0.55); box-shadow: 0 0 8px rgba(148, 163, 184, 0.16); }
-    .led-gold {
-      border-color: #facc15;
-      animation: ledGold 1.9s ease-in-out infinite;
-    }
-    .led-green {
-      border-color: #22c55e;
-      animation: ledGreen 2.1s ease-in-out infinite;
-    }
-    .led-yellow {
-      border-color: #eab308;
-      animation: ledYellow 1.8s ease-in-out infinite;
-    }
-    .led-red {
-      border-color: #ef4444;
-      animation: ledRed 1.15s ease-in-out infinite;
-    }
+    /* LED-Puls-Glow als Zusatz-Rahmen für die Jahres-Quote */
+    .led-neutral { box-shadow: 0 0 8px rgba(148, 163, 184, 0.22); }
+    .led-gold { animation: sweepSpin 3.4s linear infinite, ledGold 1.9s ease-in-out infinite; }
+    .led-green { animation: sweepSpin 3.4s linear infinite, ledGreen 2.1s ease-in-out infinite; }
+    .led-yellow { animation: sweepSpin 3.4s linear infinite, ledYellow 1.8s ease-in-out infinite; }
+    .led-red { animation: sweepSpin 3.4s linear infinite, ledRed 1.15s ease-in-out infinite; }
     @keyframes ledGold {
-      0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.18); border-color: #eab308; }
-      50% { box-shadow: 0 0 24px rgba(254, 240, 138, 0.92), inset 0 0 14px rgba(254, 240, 138, 0.35); border-color: #fef9c3; }
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)); }
+      50% { filter: drop-shadow(0 0 16px rgba(254, 240, 138, 0.95)); }
     }
     @keyframes ledGreen {
-      0%, 100% { box-shadow: 0 0 9px rgba(34, 197, 94, 0.38), inset 0 0 6px rgba(34, 197, 94, 0.14); border-color: #16a34a; }
-      50% { box-shadow: 0 0 20px rgba(74, 222, 128, 0.8), inset 0 0 12px rgba(74, 222, 128, 0.28); border-color: #86efac; }
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.45)); }
+      50% { filter: drop-shadow(0 0 13px rgba(74, 222, 128, 0.85)); }
     }
     @keyframes ledYellow {
-      0%, 100% { box-shadow: 0 0 8px rgba(234, 179, 8, 0.35); border-color: #ca8a04; }
-      50% { box-shadow: 0 0 16px rgba(253, 224, 71, 0.72); border-color: #fde047; }
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(234, 179, 8, 0.4)); }
+      50% { filter: drop-shadow(0 0 11px rgba(253, 224, 71, 0.75)); }
     }
     @keyframes ledRed {
-      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.55), inset 0 0 8px rgba(239, 68, 68, 0.2); border-color: #dc2626; }
-      50% { box-shadow: 0 0 24px rgba(248, 113, 113, 0.95), inset 0 0 14px rgba(248, 113, 113, 0.34); border-color: #fca5a5; }
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6)); }
+      50% { filter: drop-shadow(0 0 15px rgba(248, 113, 113, 0.95)); }
     }
 
     button, select, input {
@@ -368,7 +389,7 @@
       <div class="shame-card" id="shameBox"></div>
       <div class="card gate-card" id="identityGate">
         <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
-        <div class="hint">LED-Rahmen &amp; Bilanz zählen abgelaufene Spieltage im laufenden Jahr (Absagen wiegen schwerer).</div>
+        <div class="hint">LED-Rahmen &amp; Bilanz zählen bis 10:00 Uhr live mit und werden ab Countdown-Ende fest verbucht.</div>
         <div class="gate-grid" id="gateGrid"></div>
       </div>
     </div>
@@ -474,7 +495,7 @@
         lastSeen: {},
         seasonStats: { year: CURRENT_YEAR, countedEventIds: [], players: {} },
         events: [
-          { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {} }
+          { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {}, modComments: {} }
         ]
       };
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
@@ -482,15 +503,13 @@
 
       function normalizeSeasonStats(raw) {
         var out = { year: CURRENT_YEAR, countedEventIds: [], players: {} };
-        if (raw && typeof raw === "object") {
-          if (Number(raw.year) === CURRENT_YEAR) {
-            out.countedEventIds = Array.isArray(raw.countedEventIds) ? raw.countedEventIds.slice() : [];
-            for (var i = 0; i < PLAYERS.length; i++) {
-              var p = PLAYERS[i], src = (raw.players && raw.players[p]) || {};
-              out.players[p] = { attended: Math.max(0, parseInt(src.attended, 10) || 0), missed: Math.max(0, parseInt(src.missed, 10) || 0) };
-            }
-            return out;
+        if (raw && typeof raw === "object" && Number(raw.year) === CURRENT_YEAR) {
+          out.countedEventIds = Array.isArray(raw.countedEventIds) ? raw.countedEventIds.slice() : [];
+          for (var i = 0; i < PLAYERS.length; i++) {
+            var p = PLAYERS[i], src = (raw.players && raw.players[p]) || {};
+            out.players[p] = { attended: Math.max(0, parseInt(src.attended, 10) || 0), missed: Math.max(0, parseInt(src.missed, 10) || 0) };
           }
+          return out;
         }
         for (var j = 0; j < PLAYERS.length; j++) out.players[PLAYERS[j]] = { attended: 0, missed: 0 };
         return out;
@@ -575,19 +594,6 @@
         return changed;
       }
 
-      function getPlayerLedInfo(name) {
-        var st = (state.seasonStats && state.seasonStats.players && state.seasonStats.players[name]) || { attended: 0, missed: 0 };
-        var att = st.attended || 0, mis = st.missed || 0;
-        var label = CURRENT_YEAR + ": " + att + "× dabei · " + mis + "× raus";
-        if (att === 0 && mis === 0) return { cls: "led-neutral", color: "#cbd5e1", label: label };
-        var score = att - mis * 2.2;
-        if (mis === 0 && att > 0) return { cls: "led-gold", color: "#fef08a", label: "★ " + label };
-        if (score >= 1.5) return { cls: "led-gold", color: "#fef08a", label: "★ " + label };
-        if (score >= 0.2) return { cls: "led-green", color: "#86efac", label: label };
-        if (score > -1.5) return { cls: "led-yellow", color: "#fde047", label: label };
-        return { cls: "led-red", color: "#fca5a5", label: "⚠ " + label };
-      }
-
       function getNextCountdownEventId() {
         var now = Date.now(), upId = "", upTs = Infinity, fbId = "", fbTs = Infinity;
         for (var i = 0; i < state.events.length; i++) {
@@ -601,6 +607,31 @@
         var id = getNextCountdownEventId();
         return state.events.find(function (x) { return x.id === id; }) || state.events[0] || null;
       }
+
+      function getPlayerPreviewStats(name) {
+        var st = (state.seasonStats && state.seasonStats.players && state.seasonStats.players[name]) || { attended: 0, missed: 0 };
+        var att = st.attended || 0, mis = st.missed || 0;
+        var nextEv = getNextEvent();
+        var pendingLabel = "";
+        if (nextEv && !isCountdownFinished(nextEv.date)) {
+          var e = (nextEv.entries && nextEv.entries[name]) || {};
+          if (e.vote === "yes") { att++; pendingLabel = " (Vorschau)"; }
+          else if (e.vote === "no") { mis++; pendingLabel = " (Vorschau)"; }
+        }
+        return { att: att, mis: mis, pendingLabel: pendingLabel };
+      }
+
+      function getPlayerLedInfo(name) {
+        var pr = getPlayerPreviewStats(name);
+        var label = CURRENT_YEAR + ": " + pr.att + "× dabei · " + pr.mis + "× raus" + pr.pendingLabel;
+        if (pr.att === 0 && pr.mis === 0) return { cls: "led-neutral", color: "#cbd5e1", label: label };
+        var score = pr.att - pr.mis * 2.2;
+        if ((pr.mis === 0 && pr.att > 0) || score >= 1.5) return { cls: "led-gold", color: "#fef08a", label: "★ " + label };
+        if (score >= 0.2) return { cls: "led-green", color: "#86efac", label: label };
+        if (score > -1.5) return { cls: "led-yellow", color: "#fde047", label: label };
+        return { cls: "led-red", color: "#fca5a5", label: "⚠ " + label };
+      }
+
       function cdInfo(d) {
         var diff = eventStartTs(d) - Date.now();
         if (isNaN(diff)) return { text: "", cls: "cd-gray" };
@@ -621,8 +652,8 @@
       function clampGuests(val) { var n = parseInt(val, 10); return isNaN(n) || n < 0 ? 0 : (n > 10 ? 10 : n); }
       function makeEmptyEntry() { return { vote: "", day: "", field: "", need: "", equip: "", reason: "", guests: 0, askedGuests: "" }; }
       function getCounts(ev) {
-        var entries = ev.entries || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
-        var needs = [], yesNames = [], maybeNames = [], outNames = [], outReasons = [], openNames = [];
+        var entries = ev.entries || {}, modComments = ev.modComments || {}, yes = 0, maybe = 0, no = 0, guests = 0, sat = 0, sun = 0, fieldCounts = {};
+        var needs = [], yesNames = [], maybeNames = [], outNames = [], outReasons = [], modNotes = [], openNames = [];
         for (var i = 0; i < PLAYERS.length; i++) {
           var p = PLAYERS[i], e = entries[p] || {};
           guests += clampGuests(e.guests);
@@ -631,6 +662,8 @@
           else if (e.vote === "no") {
             no++; outNames.push(p);
             outReasons.push(e.reason ? (p + ": „" + e.reason + "“") : (p + ": (nicht mal 'ne Ausrede hinterlegt)"));
+            var note = String(modComments[p] || "").trim();
+            if (note) modNotes.push({ player: p, text: note });
           }
           else openNames.push(p);
           if (e.day === "sat") sat++; else if (e.day === "sun") sun++; else if (e.day === "both") { sat++; sun++; }
@@ -650,7 +683,7 @@
         var guestPill = guests > 0 ? '<span class="pill g-c' + Math.min(guests, 10) + '">+' + guests + (guests === 1 ? " Gast" : " Gäste") + "</span>" : "";
         return {
           yes: yes, maybe: maybe, no: no, guests: guests, chrisAsked: chrisAsked,
-          yesNames: yesNames, maybeNames: maybeNames, outNames: outNames, outReasons: outReasons, openNames: openNames,
+          yesNames: yesNames, maybeNames: maybeNames, outNames: outNames, outReasons: outReasons, modNotes: modNotes, openNames: openNames,
           leaderField: leaderField, fieldLabel: fieldLabel, dayLabel: dayLabel, needs: needs,
           html: '<div class="ev-summary"><span class="pill g">' + yes + ' Dabei</span>' + guestPill + '<span class="pill y">' + maybe + ' Vielleicht</span><span class="pill r">' + no + ' Raus</span>' + dayHtml + leaderHtml + "</div>"
         };
@@ -694,10 +727,10 @@
           '<div class="ev-meta">' + esc(fmtWeekend(nextEv.date)) + ' · ' + esc(nextEv.mode) + '</div>' +
           '<div class="hero-cd ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
           '<div class="hero-grid">' +
-            '<div class="hero-tile"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
-            '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
-            '<div class="hero-tile"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
-            '<div class="hero-tile"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
+            '<div class="hero-tile tile-field"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
+            '<div class="hero-tile tile-day"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
+            '<div class="hero-tile tile-att"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
+            '<div class="hero-tile tile-guests"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
             '<div class="hero-tile hall-of-honor" style="grid-column:1 / -1;">' +
               '<div class="honor-head"><div class="honor-title">✨ Halle der Ehre · „Dabei“ geklickt</div><span class="honor-badge">⚔️ Ehrenlegion</span></div>' +
               '<div class="hero-names">' + namesHtml + '</div>' +
@@ -711,23 +744,17 @@
         var shameChips = renderChips(sum.outNames, "chip-pulse-fast", "Keiner raus – aktuell keine Schande.");
         var combinedPending = sum.maybeNames.concat(sum.openNames);
         var pendingChips = renderChips(combinedPending, "chip-pulse-fast", "Alle haben abgestimmt.");
-        var beaconHtml = hasShame
-          ? '<span class="shame-beacon" title="Warnung">☢</span><span class="shame-beacon alt" title="Alarm">🚨</span>'
-          : '';
-        var countBadge = hasShame
-          ? '<span class="shame-count">' + sum.outNames.length + '× gekniffen</span>'
-          : '';
-        var tickerHtml = hasShame
-          ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + '</div>'
-          : '';
-        var reasonHtml = hasShame
-          ? '<div class="reason-note"><strong>Ausreden-Check:</strong> ' + esc(sum.outReasons.join(" · ")) + '</div>'
-          : '';
+        var beaconHtml = hasShame ? '<span class="shame-beacon" title="Warnung">☢</span><span class="shame-beacon alt" title="Alarm">🚨</span>' : "";
+        var countBadge = hasShame ? '<span class="shame-count">' + sum.outNames.length + '× gekniffen</span>' : "";
+        var tickerHtml = hasShame ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + '</div>' : "";
+        var reasonHtml = hasShame ? '<div class="reason-note"><strong>Ausreden-Check:</strong> ' + esc(sum.outReasons.join(" · ")) + '</div>' : "";
+        var modHtml = sum.modNotes.map(function (m) {
+          return '<div class="mod-comment-note"><strong>Zerwas zu ' + esc(m.player) + ':</strong> ' + esc(m.text) + '</div>';
+        }).join("");
         shameBox.innerHTML =
           '<div class="shame-head"><div class="shame-head-left">' + beaconHtml + '<div class="shame-title">Spieler der Schande (Raus)</div></div>' + countBadge + '</div>' +
           '<div class="hero-names">' + shameChips + '</div>' +
-          tickerHtml +
-          reasonHtml +
+          tickerHtml + reasonHtml + modHtml +
           '<div class="open-line"><strong>Vielleicht / noch nicht abgestimmt:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + pendingChips + '</span></div>';
 
         mainHero.innerHTML =
@@ -766,9 +793,11 @@
         gateGrid.innerHTML = PLAYERS.map(function (p) {
           var led = getPlayerLedInfo(p);
           return '<button type="button" class="gate-btn ' + playerClass(p) + ' ' + led.cls + '" data-choose="' + p + '">' +
-            '<strong class="player-name">' + esc(p) + '</strong>' +
-            '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + '</span>' +
-            '<span>' + esc(fmtSeen(state.lastSeen[p])) + '</span>' +
+            '<span class="gate-btn-inner">' +
+              '<strong class="player-name">' + esc(p) + '</strong>' +
+              '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + '</span>' +
+              '<span>' + esc(fmtSeen(state.lastSeen[p])) + '</span>' +
+            '</span>' +
           '</button>';
         }).join("");
       }
@@ -788,7 +817,7 @@
         var nextCdId = getNextCountdownEventId(), html = "";
 
         for (var i = 0; i < state.events.length; i++) {
-          var ev = state.events[i]; ev.entries = ev.entries || {};
+          var ev = state.events[i]; ev.entries = ev.entries || {}; ev.modComments = ev.modComments || {};
           var past = isPastEvent(ev.date);
           var collapsed = isCollapsed(ev, nextCdId);
           var sum = getCounts(ev);
@@ -811,6 +840,7 @@
             for (var j = 0; j < PLAYERS.length; j++) {
               var p = PLAYERS[j], e = ev.entries[p] || makeEmptyEntry();
               var gNum = clampGuests(e.guests), showReason = e.vote === "maybe" || e.vote === "no";
+              var existingModNote = String(ev.modComments[p] || "").trim();
               var vPill = e.vote === "yes" ? '<span class="pill g">✓ Dabei</span>' : (e.vote === "maybe" ? '<span class="pill y">? Vielleicht</span>' : (e.vote === "no" ? '<span class="pill r">✕ Raus</span>' : '<span class="pill">– Offen</span>'));
               var dPill = e.day === "sat" ? '<span class="pill day-sat">Sa</span>' : (e.day === "sun" ? '<span class="pill day-sun">So</span>' : (e.day === "both" ? '<span class="pill day-both">Sa/So egal</span>' : ""));
               var gPill = gNum > 0 ? '<span class="pill g-c' + gNum + '">+' + gNum + (gNum === 1 ? " Gast" : " Gäste") + "</span>" : "";
@@ -823,6 +853,9 @@
               var opts = '<option value="">Feld wählen…</option>' + FIELDS.map(function (f) { return '<option value="' + esc(f) + '"' + (e.field === f ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("");
 
               html += '<div class="player-row ' + playerClass(p) + '"><div class="player-top"><div class="player-meta"><strong class="player-name">' + esc(p) + '</strong><span class="last-seen">' + esc(fmtSeen(state.lastSeen[p])) + '</span></div><div class="btn-row" style="margin:0">' + vPill + dPill + gPill + askedPill + fPill + nPill + rPill + (e.equip ? '<span class="pill">' + esc(e.equip) + "</span>" : "") + "</div></div>";
+              if (existingModNote) {
+                html += '<div class="mod-comment-note"><strong>Zerwas:</strong> ' + esc(existingModNote) + "</div>";
+              }
               if ((!past && p === activePlayer) || unlocked) {
                 html += '<div class="btn-row"><button type="button" class="btn-vote-yes ' + (e.vote === "yes" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="yes">Dabei</button><button type="button" class="btn-vote-maybe ' + (e.vote === "maybe" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="maybe">Vielleicht</button><button type="button" class="btn-vote-no ' + (e.vote === "no" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-v="no">Raus</button></div>';
                 html += '<div class="day-box"><span class="guests-label">Wunschtag:</span><button type="button" class="btn-day btn-day-sat ' + (e.day === "sat" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sat">Samstag</button><button type="button" class="btn-day btn-day-sun ' + (e.day === "sun" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="sun">Sonntag</button><button type="button" class="btn-day btn-day-both ' + (e.day === "both" ? "active" : "") + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-d="both">Egal</button></div>';
@@ -834,6 +867,9 @@
                 }
                 html += '<div class="field-row"><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="field">' + opts + '</select><select data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="need"><option value="">Bedarf wählen…</option><option value="ready"' + (e.need === "ready" ? " selected" : "") + '>Alles klar</option><option value="paint"' + (e.need === "paint" ? " selected" : "") + '>Brauche eine Kiste Paint</option><option value="ride"' + (e.need === "ride" ? " selected" : "") + '>Suche Mitfahrt</option><option value="equip"' + (e.need === "equip" ? " selected" : "") + '>Benötige Equipment</option></select><input type="text" placeholder="Equipment-Info (optional)" value="' + esc(e.equip) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="equip" /></div>';
                 if (showReason) html += '<div class="reason-row"><input type="text" placeholder="Kurzgrund (Spätschicht, Wetter, Geld – optional)" value="' + esc(e.reason) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="reason" /></div>';
+              }
+              if (unlocked && activePlayer === "Zerwas") {
+                html += '<div class="reason-row"><input type="text" placeholder="Zerwas-Kommentar zu ' + esc(p) + ' (leer = ausgeblendet)" value="' + esc(existingModNote) + '" data-ev="' + esc(ev.id) + '" data-p="' + p + '" data-k="modComment" /></div>';
               }
               html += "</div>";
             }
@@ -891,8 +927,8 @@
       document.getElementById("switchPlayerBtn").addEventListener("click", leaveSession);
       document.getElementById("logoutBtn").addEventListener("click", leaveSession);
       syncStatus.addEventListener("click", function (e) { if (e.target && e.target.id === "applyPendingBtn" && pendingRemoteState) { isEditingDraft = false; editingEventId = ""; applyRemoteRecord(pendingRemoteState); } });
-      eventsList.addEventListener("focusin", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) isEditingDraft = true; });
-      eventsList.addEventListener("focusout", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason")) { isEditingDraft = false; if (pendingRemoteState) setStatus("Update bereit (Entwurf geschützt)", false); } });
+      eventsList.addEventListener("focusin", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason" || k === "modComment")) isEditingDraft = true; });
+      eventsList.addEventListener("focusout", function (e) { var k = e.target && e.target.dataset && e.target.dataset.k; if (e.target && e.target.tagName === "INPUT" && (k === "equip" || k === "reason" || k === "modComment")) { isEditingDraft = false; if (pendingRemoteState) setStatus("Update bereit (Entwurf geschützt)", false); } });
 
       eventsList.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
@@ -937,7 +973,16 @@
 
       eventsList.addEventListener("change", function (e) {
         var el = e.target; if (!el.dataset || !el.dataset.k) return;
-        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
+        var ev = state.events.find(function (x) { return x.id === el.dataset.ev; }); if (!ev) return;
+        if (el.dataset.k === "modComment") {
+          if (!unlocked || activePlayer !== "Zerwas") return;
+          ev.modComments = ev.modComments || {};
+          var txt = el.value.trim();
+          if (txt) ev.modComments[el.dataset.p] = txt;
+          else delete ev.modComments[el.dataset.p];
+          isEditingDraft = false; render(); saveRemote(); return;
+        }
+        if (isPastEvent(ev.date) && !unlocked) return;
         ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || makeEmptyEntry();
         ev.entries[el.dataset.p][el.dataset.k] = el.value.trim(); state.lastSeen[el.dataset.p] = new Date().toISOString();
         if (el.dataset.k === "equip" || el.dataset.k === "reason") isEditingDraft = false;
@@ -954,7 +999,7 @@
         if (!unlocked) return;
         var d = document.getElementById("evDate").value, t = document.getElementById("evTitle").value.trim(), m = document.getElementById("evMode").value.trim() || "Paintball";
         if (!d || !t) return alert("Bitte Datum und Titel ausfüllen.");
-        state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {} });
+        state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {}, modComments: {} });
         document.getElementById("evTitle").value = ""; document.getElementById("evMode").value = ""; render(); saveRemote();
       });
       document.getElementById("exportJsonBtn").addEventListener("click", function () {
@@ -992,12 +1037,9 @@
       loadRemote(true);
       setInterval(updateCountdowns, 1000);
       setInterval(function () {
-        wantedIdx++;
-        honorIdx++;
-        var t = document.getElementById("wantedTicker");
-        if (t) t.textContent = WANTED_LINES[wantedIdx % WANTED_LINES.length];
-        var h = document.getElementById("honorTicker");
-        if (h) h.textContent = HONOR_LINES[honorIdx % HONOR_LINES.length];
+        wantedIdx++; honorIdx++;
+        var t = document.getElementById("wantedTicker"); if (t) t.textContent = WANTED_LINES[wantedIdx % WANTED_LINES.length];
+        var h = document.getElementById("honorTicker"); if (h) h.textContent = HONOR_LINES[honorIdx % HONOR_LINES.length];
       }, 5000);
       setInterval(function () { if (!isEditingDraft && !editingEventId) loadRemote(false); }, 30000);
     })();
