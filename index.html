@@ -30,6 +30,14 @@
       border-radius: 14px; padding: 16px; margin-bottom: 12px;
       display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     }
+    .banner-main { flex: 1 1 260px; min-width: 0; }
+    .banner-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .banner-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .banner-sync {
+      font-size: 11px; color: var(--muted); text-align: right;
+      background: rgba(14, 14, 17, 0.55); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+    }
     .banner-logo {
       width: 68px; height: 68px; object-fit: contain; border-radius: 12px;
       border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(14, 14, 17, 0.75); padding: 4px;
@@ -38,23 +46,17 @@
       display: inline-block; background: var(--red); color: #fff; font-weight: 700;
       font-size: 11px; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
     }
-    .badge-y { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); margin-left: 6px; }
+    .badge-y { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
     h1 { margin: 8px 0 4px; font-size: 22px; }
     .sub, .hint, .status, .ev-meta { font-size: 12px; color: var(--muted); }
     .bar, .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
     }
     .hero-banner {
-      position: relative;
       background: linear-gradient(135deg, #1b1113 0%, #17171c 55%, #282008 100%);
       border: 1px solid rgba(234, 179, 8, 0.48);
       border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-    }
-    .hero-sync-corner {
-      position: absolute; top: 12px; right: 14px;
-      font-size: 11px; color: var(--muted); text-align: right; z-index: 2;
-      max-width: 56%;
     }
     .weather-archive-strip {
       display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -64,7 +66,7 @@
     }
     .hero-kicker {
       font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: #fde047; margin-bottom: 4px; padding-right: 110px;
+      color: #fde047; margin-bottom: 4px;
     }
     .hero-title { font-size: 18px; font-weight: 800; margin: 0 0 2px; }
     .hero-cd {
@@ -313,7 +315,7 @@
     .g-c0  { background: rgba(100, 116, 139, 0.22); border-color: #64748b; color: #cbd5e1; }
     .g-c1  { background: rgba(34, 197, 94, 0.22);  border-color: #22c55e; color: #86efac; }
     .g-c2  { background: rgba(20, 184, 166, 0.22); border-color: #14b8a6; color: #5eead4; }
-    .g-c3  { background: rgba(6, 182, 212, 0.22);  border-color: #06b6d4; color: #67e8f9; }
+    .g-c3  { background: rgba(6, 182, 121, 0.22);  border-color: #06b6d4; color: #67e8f9; }
     .g-c4  { background: rgba(59, 130, 246, 0.24); border-color: #3b82f6; color: #93c5fd; }
     .g-c5  { background: rgba(99, 102, 241, 0.24); border-color: #6366f1; color: #a5b4fc; }
     .g-c6  { background: rgba(168, 85, 247, 0.24); border-color: #a855f7; color: #d8b4fe; }
@@ -361,8 +363,14 @@
 
     <div class="banner">
       <img src="gc-bad-boys-logo.png" alt="GC Bad Boys Logo" class="banner-logo" onerror="this.style.display='none'" />
-      <div>
-        <span class="badge">GC Bad Boys · Seit 2014</span><span class="badge badge-y">Saison 2027</span>
+      <div class="banner-main">
+        <div class="banner-top">
+          <div class="banner-badges">
+            <span class="badge">GC Bad Boys · Seit 2014</span>
+            <span class="badge badge-y">Saison 2027</span>
+          </div>
+          <div class="banner-sync" id="bannerSyncStatus">Stand: bereit</div>
+        </div>
         <h1>Paintball Planung 2027</h1>
         <p class="sub">Spielplan &amp; Bedarf für Zerwas, Junior, Phil, Chantal und Chris</p>
       </div>
@@ -501,7 +509,6 @@
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
       var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
       var weatherCache = {}, showHourlyPanel = false, logExpanded = false;
-      var lastSyncHtml = "Stand: bereit";
 
       function normalizeVisitCounts(raw) {
         var out = {};
@@ -554,6 +561,7 @@
       var hourlyContainer = document.getElementById("hourlyContainer");
       var seasonStats = document.getElementById("seasonStats");
       var settingsEventsList = document.getElementById("settingsEventsList");
+      var bannerSyncStatus = document.getElementById("bannerSyncStatus");
       var settingsSyncStatus = document.getElementById("settingsSyncStatus");
       var importFileInput = document.getElementById("importFileInput");
 
@@ -562,10 +570,8 @@
       function setStatus(t, ok) {
         var extra = pendingRemoteState ? ' · <button type="button" id="applyPendingBtn" style="padding:2px 7px;font-size:11px;">Neuigkeiten übernehmen</button>' : "";
         var html = 'Stand: <strong style="color:' + (ok === false ? "#fca5a5" : "#86efac") + '">' + esc(t) + "</strong>" + extra;
-        lastSyncHtml = html;
+        bannerSyncStatus.innerHTML = html;
         settingsSyncStatus.innerHTML = html;
-        var corner = document.getElementById("heroSyncCorner");
-        if (corner) corner.innerHTML = html;
       }
       function fmtDate(d) { var p = String(d || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(d || ""); }
       function fmtStamp(iso) {
@@ -889,7 +895,6 @@
           : "";
 
         summaryHero.innerHTML =
-          '<div class="hero-sync-corner" id="heroSyncCorner">' + lastSyncHtml + '</div>' +
           archiveStripHtml +
           '<div class="hero-kicker">Zusammenfassung · Nächster Spieltag</div>' +
           '<div class="hero-title">' + esc(nextEv.title) + '</div>' +
