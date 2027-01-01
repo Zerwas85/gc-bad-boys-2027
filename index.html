@@ -69,11 +69,6 @@
     @keyframes pulseMed { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.975); } }
     @keyframes pulseFast { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.48; transform: scale(0.96); } }
 
-    .hero-remind {
-      margin: 0 0 10px; font-size: 12px; color: #fde68a;
-      background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35);
-      border-radius: 9px; padding: 6px 10px;
-    }
     .hero-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
     }
@@ -82,24 +77,45 @@
       border-radius: 10px; padding: 8px 10px;
     }
     .hero-tile.hall-of-honor {
-      background: linear-gradient(135deg, rgba(20, 83, 45, 0.42) 0%, rgba(14, 14, 17, 0.78) 55%, rgba(113, 63, 18, 0.38) 100%);
-      border: 1px solid rgba(234, 179, 8, 0.72);
-      box-shadow: 0 0 16px rgba(234, 179, 8, 0.16), inset 0 0 12px rgba(34, 197, 94, 0.12);
+      position: relative; overflow: hidden;
+      padding: 14px 14px; border-radius: 13px;
+      background: linear-gradient(135deg, rgba(22, 101, 52, 0.58) 0%, rgba(20, 28, 22, 0.9) 48%, rgba(161, 98, 7, 0.55) 100%);
+      border: 2px solid #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.34), 0 0 42px rgba(34, 197, 94, 0.22), inset 0 0 20px rgba(254, 240, 138, 0.16);
+      animation: honorAura 2.4s ease-in-out infinite;
     }
-    .honor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    @keyframes honorAura {
+      0%, 100% {
+        box-shadow: 0 0 22px rgba(250, 204, 21, 0.28), 0 0 34px rgba(34, 197, 94, 0.18), inset 0 0 14px rgba(254, 240, 138, 0.12);
+        border-color: #eab308;
+      }
+      50% {
+        box-shadow: 0 0 36px rgba(254, 240, 138, 0.52), 0 0 54px rgba(74, 222, 128, 0.32), inset 0 0 26px rgba(254, 240, 138, 0.26);
+        border-color: #fef08a;
+      }
+    }
+    .honor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .honor-title { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fef08a; text-shadow: 0 0 12px rgba(250, 204, 21, 0.5); }
     .honor-badge {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(253, 224, 71, 0.65); color: #fef08a;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.32), rgba(74, 222, 128, 0.28));
+      border: 1px solid #fef08a; color: #ffffff;
+    }
+    .hall-of-honor .name-chip {
+      font-size: 13px; padding: 4px 12px;
+      box-shadow: 0 0 12px rgba(254, 240, 138, 0.25);
     }
     .honor-ticker {
-      margin-top: 7px; font-size: 12px; color: #fef9c3; font-weight: 600;
-      background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.45);
-      border-radius: 8px; padding: 6px 9px;
+      margin-top: 10px; font-size: 14px; color: #ffffff; font-weight: 700; line-height: 1.4;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.22), rgba(34, 197, 94, 0.24));
+      border: 1px solid rgba(254, 240, 138, 0.75);
+      border-radius: 10px; padding: 9px 12px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
     }
     .hero-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .hero-value { font-size: 13px; font-weight: 700; color: var(--text); }
-    .hero-names { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .hero-names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .name-chip {
       font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
       border: 1px solid var(--line); background: var(--card-2);
@@ -109,11 +125,11 @@
     .name-chip.p-phil { border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; }
     .name-chip.p-chris { border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0; }
     .name-chip.p-chantal { border-color: rgba(163, 230, 53, 0.55); color: #ecfccb; }
-    .chip-pulse-slow { animation: chipPulseSlow 2.6s ease-in-out infinite; }
+    .chip-pulse-slow { animation: chipPulseSlow 2.4s ease-in-out infinite; }
     .chip-pulse-fast { animation: chipPulseFast 0.72s ease-in-out infinite; }
     @keyframes chipPulseSlow {
-      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 rgba(234, 179, 8, 0); }
-      50% { opacity: 0.72; transform: scale(1.02); box-shadow: 0 0 8px rgba(234, 179, 8, 0.35); }
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px rgba(250, 204, 21, 0.25); }
+      50% { opacity: 0.85; transform: scale(1.04); box-shadow: 0 0 18px rgba(254, 240, 138, 0.65); }
     }
     @keyframes chipPulseFast {
       0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.14); }
@@ -404,7 +420,14 @@
         "🛡️ Ewiger Ruhm! Wer hier zusagt, trägt die Krone von Löhme.",
         "🏆 Ehrenlegion GC Bad Boys: Kein Regen, kein Wind, nur pures Heldentum!",
         "🔥 Mythos auf dem Feld: Mit diesen Kriegern wird selbst das Deckungsspiel zur Oper!",
-        "👑 Goldene Chronos für diese Truppe – Geschichte wird heute geschrieben!"
+        "👑 Goldene Chronos für diese Truppe – Geschichte wird heute geschrieben!",
+        "⚡ Unbeugsame Treue: Wenn andere kneifen, stehen diese Titanen im Feuer!",
+        "🌟 Lichtgestalten der Saison: Selbst das Spielfeld verneigt sich vor dieser Zusage!",
+        "🦅 Adlerblick & Löwenherz: Hier kämpft die wahre Garde der GC Bad Boys!",
+        "💎 Diamantene Moral: Kein Sofa der Welt kann diese Helden aufhalten!",
+        "🎺 Fanfaren für die Zusagen: So sieht echte Team-Ehre auf dem Parkplatz aus!",
+        "🏛️ Einzug in die Hall of Fame: Eure Namen brennen für immer im Spielplan!",
+        "🔱 Unbesiegbar im Geiste: Ein Schuss, ein Wort – die Ehre lebt!"
       ];
 
       var state = {
@@ -566,23 +589,19 @@
           ? '<div class="honor-ticker" id="honorTicker">' + esc(HONOR_LINES[honorIdx % HONOR_LINES.length]) + '</div>'
           : '';
         var pendingNames = sum.openNames.concat(sum.maybeNames);
-        var remindHtml = pendingNames.length > 0
-          ? '<div class="hero-remind"><strong>Erinnerung:</strong> Noch ausstehend / Vielleicht für diesen Termin: ' + esc(pendingNames.join(", ")) + "</div>"
-          : "";
 
         gateHero.innerHTML =
           '<div class="hero-kicker">Nächster Spieltag · Live-Stand</div>' +
           '<div class="hero-title">' + esc(nextEv.title) + '</div>' +
           '<div class="ev-meta">' + esc(fmtWeekend(nextEv.date)) + ' · ' + esc(nextEv.mode) + '</div>' +
           '<div class="hero-cd ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
-          remindHtml +
           '<div class="hero-grid">' +
             '<div class="hero-tile"><div class="hero-label">Voraussichtliches Feld</div><div class="hero-value">' + esc(sum.fieldLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
             '<div class="hero-tile hall-of-honor" style="grid-column:1 / -1;">' +
-              '<div class="honor-head"><div class="hero-label" style="color:#fef08a;margin:0;">Halle der Ehre · „Dabei“ geklickt</div><span class="honor-badge">⚔️ Ehrenlegion</span></div>' +
+              '<div class="honor-head"><div class="honor-title">✨ Halle der Ehre · „Dabei“ geklickt</div><span class="honor-badge">⚔️ Ehrenlegion</span></div>' +
               '<div class="hero-names">' + namesHtml + '</div>' +
               honorTickerHtml +
             '</div>' +
@@ -620,8 +639,7 @@
               '<div class="hero-title" style="font-size:16px;">' + esc(nextEv.title) + ' · ' + esc(fmtWeekend(nextEv.date)) + ' · Chris Gäste angefragt: ' + esc(chrisAskedText) + '</div>' +
             '</div>' +
             '<div class="hero-cd compact ' + info.cls + '" data-cd="' + esc(nextEv.date) + '">' + esc(info.text) + '</div>' +
-          '</div>' +
-          (pendingNames.length > 0 ? '<div class="hero-remind" style="margin:8px 0 0;"><strong>Erinnerung:</strong> Noch ausstehend / Vielleicht: ' + esc(pendingNames.join(", ")) + '</div>' : '');
+          '</div>';
       }
       function renderSeasonStats() {
         var pastCount = 0, fieldTotals = {};
