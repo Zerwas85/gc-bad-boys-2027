@@ -69,46 +69,25 @@
     @keyframes pulseMed { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.975); } }
     @keyframes pulseFast { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.48; transform: scale(0.96); } }
 
-    .hero-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
-    }
+    .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
     .hero-tile {
       background: rgba(14, 14, 17, 0.78); border: 1px solid #2e2e3a;
       border-radius: 10px; padding: 9px 11px;
     }
-    .hero-tile.tile-field {
-      background: linear-gradient(135deg, rgba(20, 83, 45, 0.48), rgba(14, 24, 18, 0.86));
-      border-color: rgba(74, 222, 128, 0.58);
-    }
-    .hero-tile.tile-day {
-      background: linear-gradient(135deg, rgba(30, 58, 138, 0.48), rgba(49, 24, 102, 0.44));
-      border-color: rgba(129, 140, 248, 0.62);
-    }
-    .hero-tile.tile-att {
-      background: linear-gradient(135deg, rgba(21, 128, 61, 0.45), rgba(161, 98, 7, 0.35));
-      border-color: rgba(250, 204, 21, 0.62);
-    }
-    .hero-tile.tile-guests {
-      background: linear-gradient(135deg, rgba(146, 64, 14, 0.46), rgba(120, 53, 15, 0.62));
-      border-color: rgba(251, 191, 36, 0.62);
-    }
+    .hero-tile.tile-field { background: linear-gradient(135deg, rgba(20, 83, 45, 0.48), rgba(14, 24, 18, 0.86)); border-color: rgba(74, 222, 128, 0.58); }
+    .hero-tile.tile-day { background: linear-gradient(135deg, rgba(30, 58, 138, 0.48), rgba(49, 24, 102, 0.44)); border-color: rgba(129, 140, 248, 0.62); }
+    .hero-tile.tile-att { background: linear-gradient(135deg, rgba(21, 128, 61, 0.45), rgba(161, 98, 7, 0.35)); border-color: rgba(250, 204, 21, 0.62); }
+    .hero-tile.tile-guests { background: linear-gradient(135deg, rgba(146, 64, 14, 0.46), rgba(120, 53, 15, 0.62)); border-color: rgba(251, 191, 36, 0.62); }
     .hero-tile.hall-of-honor {
-      position: relative; overflow: hidden;
-      padding: 14px 14px; border-radius: 13px;
+      position: relative; overflow: hidden; padding: 14px; border-radius: 13px;
       background: linear-gradient(135deg, rgba(22, 101, 52, 0.58) 0%, rgba(20, 28, 22, 0.9) 48%, rgba(161, 98, 7, 0.55) 100%);
       border: 2px solid #facc15;
       box-shadow: 0 0 28px rgba(250, 204, 21, 0.34), 0 0 42px rgba(34, 197, 94, 0.22), inset 0 0 20px rgba(254, 240, 138, 0.16);
       animation: honorAura 2.4s ease-in-out infinite;
     }
     @keyframes honorAura {
-      0%, 100% {
-        box-shadow: 0 0 22px rgba(250, 204, 21, 0.28), 0 0 34px rgba(34, 197, 94, 0.18), inset 0 0 14px rgba(254, 240, 138, 0.12);
-        border-color: #eab308;
-      }
-      50% {
-        box-shadow: 0 0 36px rgba(254, 240, 138, 0.52), 0 0 54px rgba(74, 222, 128, 0.32), inset 0 0 26px rgba(254, 240, 138, 0.26);
-        border-color: #fef08a;
-      }
+      0%, 100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.28), 0 0 34px rgba(34, 197, 94, 0.18), inset 0 0 14px rgba(254, 240, 138, 0.12); border-color: #eab308; }
+      50% { box-shadow: 0 0 36px rgba(254, 240, 138, 0.52), 0 0 54px rgba(74, 222, 128, 0.32), inset 0 0 26px rgba(254, 240, 138, 0.26); border-color: #fef08a; }
     }
     .honor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .honor-title { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fef08a; text-shadow: 0 0 12px rgba(250, 204, 21, 0.5); }
@@ -118,16 +97,11 @@
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.32), rgba(74, 222, 128, 0.28));
       border: 1px solid #fef08a; color: #ffffff;
     }
-    .hall-of-honor .name-chip {
-      font-size: 13px; padding: 4px 12px;
-      box-shadow: 0 0 12px rgba(254, 240, 138, 0.25);
-    }
+    .hall-of-honor .name-chip { font-size: 13px; padding: 4px 12px; box-shadow: 0 0 12px rgba(254, 240, 138, 0.25); }
     .honor-ticker {
       margin-top: 10px; font-size: 14px; color: #ffffff; font-weight: 700; line-height: 1.4;
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.22), rgba(34, 197, 94, 0.24));
-      border: 1px solid rgba(254, 240, 138, 0.75);
-      border-radius: 10px; padding: 9px 12px;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(254, 240, 138, 0.75); border-radius: 10px; padding: 9px 12px;
     }
     .hero-label { font-size: 11px; color: #e2e8f0; opacity: 0.88; margin-bottom: 3px; }
     .hero-value { font-size: 13px; font-weight: 800; color: #ffffff; }
@@ -153,9 +127,8 @@
     }
 
     .shame-card {
-      position: relative; overflow: hidden;
-      background: #1a1114; border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      position: relative; overflow: hidden; background: #1a1114;
+      border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
     }
     .shame-card.has-shame {
       border-color: #ef4444; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 0 18px rgba(239, 68, 68, 0.22);
@@ -174,9 +147,8 @@
     .shame-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; padding-top: 2px; }
     .shame-head-left { display: flex; align-items: center; gap: 7px; }
     .shame-beacon {
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 7px;
-      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.7);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
+      padding: 2px 5px; border-radius: 7px; background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.7);
       animation: beaconBlink 0.75s ease-in-out infinite;
     }
     .shame-beacon.alt { animation-delay: 0.37s; }
@@ -188,18 +160,15 @@
     }
     .wanted-ticker {
       margin-top: 7px; font-size: 12px; color: #fecaca;
-      background: rgba(14, 14, 17, 0.72); border: 1px dashed rgba(248, 113, 113, 0.55);
-      border-radius: 8px; padding: 6px 9px;
+      background: rgba(14, 14, 17, 0.72); border: 1px dashed rgba(248, 113, 113, 0.55); border-radius: 8px; padding: 6px 9px;
     }
     .reason-note {
       margin-top: 6px; font-size: 12px; color: #fde68a;
-      background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.35);
-      border-radius: 8px; padding: 5px 9px;
+      background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 8px; padding: 5px 9px;
     }
     .mod-comment-note {
       margin-top: 5px; font-size: 12px; color: #fef08a;
-      background: rgba(214, 40, 40, 0.18); border-left: 3px solid #facc15;
-      border-radius: 6px; padding: 5px 9px;
+      background: rgba(214, 40, 40, 0.18); border-left: 3px solid #facc15; border-radius: 6px; padding: 5px 9px;
     }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
@@ -209,60 +178,43 @@
     .event-card.is-past { border-color: rgba(148, 163, 184, 0.35); background: #141419; }
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
-    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-top: 12px; }
 
-    /* Tiefschwarze Namens-Buttons mit dickem umlaufendem Farbverlauf in Spielerfarbe */
-    @property --sweep-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-    @keyframes sweepSpin {
-      to { --sweep-angle: 360deg; }
-    }
-    .gate-btn {
-      position: relative; z-index: 0; padding: 4px; border-radius: 14px; text-align: left;
+    /* Eingangstür: alle 5 Namen strikt untereinander */
+    .gate-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
+    /* Unten auf der Hauptseite: 5 Kacheln im Raster */
+    .bottom-roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+
+    @property --sweep-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+    @keyframes sweepSpin { to { --sweep-angle: 360deg; } }
+    .gate-btn, .roster-tile {
+      position: relative; z-index: 0; padding: 4px; border-radius: 14px; text-align: left; width: 100%;
       background: conic-gradient(from var(--sweep-angle), var(--g-c1), var(--g-c2), var(--g-c3), var(--g-c2), var(--g-c1));
-      border: none; transition: transform 0.15s ease;
-      animation: sweepSpin 3.4s linear infinite;
+      border: none; transition: transform 0.15s ease; animation: sweepSpin 3.4s linear infinite;
     }
-    .gate-btn:hover { transform: translateY(-2px); }
-    .gate-btn-inner {
-      display: block; width: 100%; height: 100%;
-      background: #07070a; border-radius: 11px; padding: 11px 12px;
+    .gate-btn:hover, .roster-tile:hover { transform: translateY(-1px); }
+    .gate-btn-inner, .roster-tile-inner {
+      display: block; width: 100%; height: 100%; background: #07070a; border-radius: 11px; padding: 11px 13px;
       box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
     }
-    .gate-btn.p-zerwas  { --g-c1: #7f1d1d; --g-c2: #ef4444; --g-c3: #fca5a5; }
-    .gate-btn.p-junior  { --g-c1: #1e3a8a; --g-c2: #3b82f6; --g-c3: #93c5fd; }
-    .gate-btn.p-phil    { --g-c1: #581c87; --g-c2: #a855f7; --g-c3: #e9d5ff; }
-    .gate-btn.p-chantal { --g-c1: #3f6212; --g-c2: #a3e635; --g-c3: #ecfccb; }
-    .gate-btn.p-chris   { --g-c1: #14532d; --g-c2: #4ade80; --g-c3: #dcfce7; }
-    .gate-btn strong { display: block; font-size: 15px; }
-    .gate-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .p-zerwas.gate-btn, .p-zerwas.roster-tile { --g-c1: #7f1d1d; --g-c2: #ef4444; --g-c3: #fca5a5; }
+    .p-junior.gate-btn, .p-junior.roster-tile { --g-c1: #1e3a8a; --g-c2: #3b82f6; --g-c3: #93c5fd; }
+    .p-phil.gate-btn, .p-phil.roster-tile { --g-c1: #581c87; --g-c2: #a855f7; --g-c3: #e9d5ff; }
+    .p-chantal.gate-btn, .p-chantal.roster-tile { --g-c1: #3f6212; --g-c2: #a3e635; --g-c3: #ecfccb; }
+    .p-chris.gate-btn, .p-chris.roster-tile { --g-c1: #14532d; --g-c2: #4ade80; --g-c3: #dcfce7; }
+    .gate-btn strong, .roster-tile strong { display: block; font-size: 15px; }
+    .gate-btn span, .roster-tile span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
     .gate-record { font-size: 11px; font-weight: 800; margin-top: 5px !important; }
+    .roster-tile.is-current { outline: 2px solid #fef08a; outline-offset: 2px; }
 
-    /* LED-Puls-Glow als Zusatz-Rahmen für die Jahres-Quote */
     .led-neutral { box-shadow: 0 0 8px rgba(148, 163, 184, 0.22); }
     .led-gold { animation: sweepSpin 3.4s linear infinite, ledGold 1.9s ease-in-out infinite; }
     .led-green { animation: sweepSpin 3.4s linear infinite, ledGreen 2.1s ease-in-out infinite; }
     .led-yellow { animation: sweepSpin 3.4s linear infinite, ledYellow 1.8s ease-in-out infinite; }
     .led-red { animation: sweepSpin 3.4s linear infinite, ledRed 1.15s ease-in-out infinite; }
-    @keyframes ledGold {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)); }
-      50% { filter: drop-shadow(0 0 16px rgba(254, 240, 138, 0.95)); }
-    }
-    @keyframes ledGreen {
-      0%, 100% { filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.45)); }
-      50% { filter: drop-shadow(0 0 13px rgba(74, 222, 128, 0.85)); }
-    }
-    @keyframes ledYellow {
-      0%, 100% { filter: drop-shadow(0 0 5px rgba(234, 179, 8, 0.4)); }
-      50% { filter: drop-shadow(0 0 11px rgba(253, 224, 71, 0.75)); }
-    }
-    @keyframes ledRed {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6)); }
-      50% { filter: drop-shadow(0 0 15px rgba(248, 113, 113, 0.95)); }
-    }
+    @keyframes ledGold { 0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)); } 50% { filter: drop-shadow(0 0 16px rgba(254, 240, 138, 0.95)); } }
+    @keyframes ledGreen { 0%, 100% { filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.45)); } 50% { filter: drop-shadow(0 0 13px rgba(74, 222, 128, 0.85)); } }
+    @keyframes ledYellow { 0%, 100% { filter: drop-shadow(0 0 5px rgba(234, 179, 8, 0.4)); } 50% { filter: drop-shadow(0 0 11px rgba(253, 224, 71, 0.75)); } }
+    @keyframes ledRed { 0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6)); } 50% { filter: drop-shadow(0 0 15px rgba(248, 113, 113, 0.95)); } }
 
     button, select, input {
       font: inherit; font-size: 13px; border-radius: 9px; border: 1px solid var(--line);
@@ -289,20 +241,14 @@
     }
     .recap-box { flex-direction: column; align-items: flex-start; border-color: rgba(148, 163, 184, 0.32); }
     .recap-line { font-size: 12px; color: var(--text); }
-    .edit-box {
-      margin: 8px 0 10px; padding: 10px; border-radius: 10px;
-      background: #14141b; border: 1px solid rgba(234, 179, 8, 0.35);
-    }
+    .edit-box { margin: 8px 0 10px; padding: 10px; border-radius: 10px; background: #14141b; border: 1px solid rgba(234, 179, 8, 0.35); }
     .btn-row, .field-row { justify-content: flex-start; margin-top: 6px; }
     .field-row select, .field-row input { flex: 1 1 150px; font-size: 12px; }
     .reason-row { margin-top: 6px; }
     .reason-row input { width: 100%; font-size: 12px; }
     .day-box, .guests-box { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .guests-label { font-size: 11px; color: var(--muted); margin-right: 4px; }
-    .g-btn {
-      padding: 4px 8px; font-size: 11px; border-radius: 8px; min-width: 28px;
-      border-width: 1px; border-style: solid; opacity: 0.78;
-    }
+    .g-btn { padding: 4px 8px; font-size: 11px; border-radius: 8px; min-width: 28px; border-width: 1px; border-style: solid; opacity: 0.78; }
     .g-btn.active { opacity: 1; outline: 2px solid #ffffff; outline-offset: 1px; }
     .g-c0  { background: rgba(100, 116, 139, 0.22); border-color: #64748b; color: #cbd5e1; }
     .g-c1  { background: rgba(34, 197, 94, 0.22);  border-color: #22c55e; color: #86efac; }
@@ -390,7 +336,7 @@
       <div class="card gate-card" id="identityGate">
         <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
         <div class="hint">LED-Rahmen &amp; Bilanz zählen bis 10:00 Uhr live mit und werden ab Countdown-Ende fest verbucht.</div>
-        <div class="gate-grid" id="gateGrid"></div>
+        <div class="gate-stack" id="gateGrid"></div>
       </div>
     </div>
 
@@ -410,6 +356,8 @@
       <div class="card season-card" id="seasonStats"></div>
 
       <div id="eventsList"></div>
+
+      <div class="card" id="bottomRosterCard"></div>
 
       <div class="card admin-card">
         <div class="player-top">
@@ -493,6 +441,7 @@
       var state = {
         passcode: "2027",
         lastSeen: {},
+        visitCounts: {},
         seasonStats: { year: CURRENT_YEAR, countedEventIds: [], players: {} },
         events: [
           { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {}, modComments: {} }
@@ -500,6 +449,15 @@
       };
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
       var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
+
+      function normalizeVisitCounts(raw) {
+        var out = {};
+        for (var i = 0; i < PLAYERS.length; i++) {
+          var p = PLAYERS[i];
+          out[p] = Math.max(0, parseInt((raw && raw[p]) || 0, 10) || 0);
+        }
+        return out;
+      }
 
       function normalizeSeasonStats(raw) {
         var out = { year: CURRENT_YEAR, countedEventIds: [], players: {} };
@@ -522,10 +480,12 @@
           if (p && Array.isArray(p.events)) {
             state = p;
             state.lastSeen = state.lastSeen || {};
+            state.visitCounts = normalizeVisitCounts(state.visitCounts);
             state.seasonStats = normalizeSeasonStats(state.seasonStats);
           }
         }
       } catch (e) {}
+      state.visitCounts = normalizeVisitCounts(state.visitCounts);
       state.seasonStats = normalizeSeasonStats(state.seasonStats);
 
       var identityGateWrap = document.getElementById("identityGateWrap");
@@ -537,6 +497,7 @@
       var activePlayerLabel = document.getElementById("activePlayerLabel");
       var seasonStats = document.getElementById("seasonStats");
       var eventsList = document.getElementById("eventsList");
+      var bottomRosterCard = document.getElementById("bottomRosterCard");
       var syncStatus = document.getElementById("syncStatus");
       var importFileInput = document.getElementById("importFileInput");
 
@@ -717,9 +678,7 @@
         var guestText = sum.guests === 1 ? "+ 1 Gast" : "+ " + sum.guests + " Gäste";
         var chrisAskedText = sum.chrisAsked === "yes" ? "Ja (gefragt)" : (sum.chrisAsked === "no" ? "Nein (noch nicht)" : "noch offen");
         var namesHtml = renderChips(sum.yesNames, "chip-pulse-slow", "Noch niemand auf „Dabei“");
-        var honorTickerHtml = sum.yesNames.length > 0
-          ? '<div class="honor-ticker" id="honorTicker">' + esc(HONOR_LINES[honorIdx % HONOR_LINES.length]) + '</div>'
-          : '';
+        var honorTickerHtml = sum.yesNames.length > 0 ? '<div class="honor-ticker" id="honorTicker">' + esc(HONOR_LINES[honorIdx % HONOR_LINES.length]) + "</div>" : "";
 
         gateHero.innerHTML =
           '<div class="hero-kicker">Nächster Spieltag · Live-Stand</div>' +
@@ -733,8 +692,7 @@
             '<div class="hero-tile tile-guests"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
             '<div class="hero-tile hall-of-honor" style="grid-column:1 / -1;">' +
               '<div class="honor-head"><div class="honor-title">✨ Halle der Ehre · „Dabei“ geklickt</div><span class="honor-badge">⚔️ Ehrenlegion</span></div>' +
-              '<div class="hero-names">' + namesHtml + '</div>' +
-              honorTickerHtml +
+              '<div class="hero-names">' + namesHtml + '</div>' + honorTickerHtml +
             '</div>' +
           '</div>';
 
@@ -746,15 +704,14 @@
         var pendingChips = renderChips(combinedPending, "chip-pulse-fast", "Alle haben abgestimmt.");
         var beaconHtml = hasShame ? '<span class="shame-beacon" title="Warnung">☢</span><span class="shame-beacon alt" title="Alarm">🚨</span>' : "";
         var countBadge = hasShame ? '<span class="shame-count">' + sum.outNames.length + '× gekniffen</span>' : "";
-        var tickerHtml = hasShame ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + '</div>' : "";
-        var reasonHtml = hasShame ? '<div class="reason-note"><strong>Ausreden-Check:</strong> ' + esc(sum.outReasons.join(" · ")) + '</div>' : "";
+        var tickerHtml = hasShame ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + "</div>" : "";
+        var reasonHtml = hasShame ? '<div class="reason-note"><strong>Ausreden-Check:</strong> ' + esc(sum.outReasons.join(" · ")) + "</div>" : "";
         var modHtml = sum.modNotes.map(function (m) {
-          return '<div class="mod-comment-note"><strong>Zerwas zu ' + esc(m.player) + ':</strong> ' + esc(m.text) + '</div>';
+          return '<div class="mod-comment-note"><strong>Zerwas zu ' + esc(m.player) + ":</strong> " + esc(m.text) + "</div>";
         }).join("");
         shameBox.innerHTML =
           '<div class="shame-head"><div class="shame-head-left">' + beaconHtml + '<div class="shame-title">Spieler der Schande (Raus)</div></div>' + countBadge + '</div>' +
-          '<div class="hero-names">' + shameChips + '</div>' +
-          tickerHtml + reasonHtml + modHtml +
+          '<div class="hero-names">' + shameChips + '</div>' + tickerHtml + reasonHtml + modHtml +
           '<div class="open-line"><strong>Vielleicht / noch nicht abgestimmt:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + pendingChips + '</span></div>';
 
         mainHero.innerHTML =
@@ -792,14 +749,33 @@
         state.lastSeen = state.lastSeen || {};
         gateGrid.innerHTML = PLAYERS.map(function (p) {
           var led = getPlayerLedInfo(p);
-          return '<button type="button" class="gate-btn ' + playerClass(p) + ' ' + led.cls + '" data-choose="' + p + '">' +
+          return '<button type="button" class="gate-btn ' + playerClass(p) + " " + led.cls + '" data-choose="' + p + '">' +
             '<span class="gate-btn-inner">' +
-              '<strong class="player-name">' + esc(p) + '</strong>' +
-              '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + '</span>' +
-              '<span>' + esc(fmtSeen(state.lastSeen[p])) + '</span>' +
-            '</span>' +
-          '</button>';
+              '<strong class="player-name">' + esc(p) + "</strong>" +
+              '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + "</span>" +
+              "<span>" + esc(fmtSeen(state.lastSeen[p])) + "</span>" +
+            "</span>" +
+          "</button>";
         }).join("");
+      }
+      function renderBottomRoster() {
+        state.visitCounts = normalizeVisitCounts(state.visitCounts);
+        var tiles = PLAYERS.map(function (p) {
+          var led = getPlayerLedInfo(p);
+          var visits = state.visitCounts[p] || 0;
+          var cur = activePlayer === p ? " is-current" : "";
+          return '<button type="button" class="roster-tile ' + playerClass(p) + " " + led.cls + cur + '" data-switch-roster="' + p + '">' +
+            '<span class="roster-tile-inner">' +
+              '<strong class="player-name">' + esc(p) + (activePlayer === p ? " · Aktiv" : "") + "</strong>" +
+              '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + "</span>" +
+              "<span>Besuche: <strong>" + visits + "×</strong></span>" +
+              "<span>" + esc(fmtSeen(state.lastSeen[p])) + "</span>" +
+            "</span>" +
+          "</button>";
+        }).join("");
+        bottomRosterCard.innerHTML =
+          '<div class="ev-head"><div><strong>Team-Kacheln &amp; Besuchs-Counter</strong><div class="hint">Tippe auf einen Namen, um direkt zu wechseln (zählt als Besuch).</div></div></div>' +
+          '<div class="bottom-roster-grid">' + tiles + "</div>";
       }
       function isCollapsed(ev, nextCdId) {
         if (collapsedMap[ev.id] !== undefined) return collapsedMap[ev.id];
@@ -808,6 +784,7 @@
       }
       function render() {
         state.lastSeen = state.lastSeen || {};
+        state.visitCounts = normalizeVisitCounts(state.visitCounts);
         renderHeroes();
         renderGate();
         if (!activePlayer) { identityGateWrap.classList.remove("hidden"); mainApp.classList.add("hidden"); return; }
@@ -877,6 +854,7 @@
           html += '<div class="ampel-footer">' + ampelTrack(ev.status) + (unlocked ? '<div style="display:flex;gap:6px;"><button type="button" class="btn-vote-no ' + (ev.status === "red" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="red">Rot</button><button type="button" class="btn-vote-maybe ' + (ev.status === "yellow" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="yellow">Gelb</button><button type="button" class="btn-vote-yes ' + (ev.status === "green" ? "active" : "") + '" data-a="' + esc(ev.id) + '" data-val="green">Grün</button></div>' : "") + "</div></div>";
         }
         eventsList.innerHTML = html || '<div class="card event-card"><div class="hint">Kein Spieltag eingetragen.</div></div>';
+        renderBottomRoster();
       }
 
       function saveRemote() {
@@ -887,15 +865,19 @@
         xhr.onerror = xhr.ontimeout = function () { setStatus("nur lokal gespeichert", false); };
         xhr.send(JSON.stringify(state));
       }
-      function touchSeen(player, forceSave) {
-        if (!player) return; state.lastSeen = state.lastSeen || {};
+      function recordVisit(player) {
+        if (!player) return;
+        state.lastSeen = state.lastSeen || {};
+        state.visitCounts = normalizeVisitCounts(state.visitCounts);
+        state.visitCounts[player] = (state.visitCounts[player] || 0) + 1;
         var now = Date.now(), prev = Date.parse(state.lastSeen[player] || "");
-        if (!forceSave && !isNaN(prev) && (now - prev) < SEEN_COOLDOWN_MS) return;
-        state.lastSeen[player] = new Date(now).toISOString(); saveCache(); saveRemote();
+        if (isNaN(prev) || (now - prev) >= SEEN_COOLDOWN_MS) state.lastSeen[player] = new Date(now).toISOString();
+        saveCache(); saveRemote();
       }
       function applyRemoteRecord(record) {
         state.passcode = String(record.passcode || "2027");
         state.lastSeen = record.lastSeen || state.lastSeen || {};
+        state.visitCounts = normalizeVisitCounts(record.visitCounts || state.visitCounts);
         state.seasonStats = normalizeSeasonStats(record.seasonStats || state.seasonStats);
         state.events = record.events;
         var settled = settleExpiredCountdowns();
@@ -922,8 +904,15 @@
         xhr.send();
       }
 
-      gateGrid.addEventListener("click", function (e) { var btn = e.target.closest("button[data-choose]"); if (!btn) return; activePlayer = btn.dataset.choose; render(); touchSeen(activePlayer, false); });
-      function leaveSession() { if (activePlayer) touchSeen(activePlayer, false); activePlayer = ""; unlocked = false; editingEventId = ""; isEditingDraft = false; pendingRemoteState = null; document.getElementById("adminBox").classList.remove("open"); render(); }
+      gateGrid.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-choose]"); if (!btn) return;
+        activePlayer = btn.dataset.choose; recordVisit(activePlayer); render();
+      });
+      bottomRosterCard.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-switch-roster]"); if (!btn) return;
+        activePlayer = btn.dataset.switch-roster; recordVisit(activePlayer); render();
+      });
+      function leaveSession() { activePlayer = ""; unlocked = false; editingEventId = ""; isEditingDraft = false; pendingRemoteState = null; document.getElementById("adminBox").classList.remove("open"); render(); }
       document.getElementById("switchPlayerBtn").addEventListener("click", leaveSession);
       document.getElementById("logoutBtn").addEventListener("click", leaveSession);
       syncStatus.addEventListener("click", function (e) { if (e.target && e.target.id === "applyPendingBtn" && pendingRemoteState) { isEditingDraft = false; editingEventId = ""; applyRemoteRecord(pendingRemoteState); } });
@@ -989,7 +978,7 @@
         render(); saveRemote();
       });
 
-      document.getElementById("refreshBtn").addEventListener("click", function () { loadRemote(false); touchSeen(activePlayer, false); });
+      document.getElementById("refreshBtn").addEventListener("click", function () { loadRemote(false); });
       document.getElementById("toggleAdminBtn").addEventListener("click", function () {
         if (unlocked) return;
         var c = prompt("Zugangscode eingeben:");
@@ -1018,6 +1007,7 @@
             if (!confirm("Aktuelle Daten mit dem Backup überschreiben?")) return;
             state.passcode = String(parsed.passcode || state.passcode || "2027");
             state.lastSeen = parsed.lastSeen || {};
+            state.visitCounts = normalizeVisitCounts(parsed.visitCounts);
             state.seasonStats = normalizeSeasonStats(parsed.seasonStats);
             state.events = parsed.events;
             pendingRemoteState = null; editingEventId = ""; collapsedMap = {}; render(); saveRemote(); alert("Backup wiederhergestellt.");
