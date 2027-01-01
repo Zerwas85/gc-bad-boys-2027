@@ -198,13 +198,51 @@
     .event-card.is-past { border-color: rgba(148, 163, 184, 0.35); background: #141419; }
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
-    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+    .gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-top: 12px; }
     .gate-btn {
-      padding: 13px 12px; border-radius: 12px; text-align: left;
-      background: var(--card-2); border: 1px solid var(--line); border-left-width: 5px;
+      position: relative; padding: 13px 12px; border-radius: 12px; text-align: left;
+      background: var(--card-2); border: 2px solid var(--line); transition: transform 0.15s ease;
     }
+    .gate-btn:hover { transform: translateY(-1px); }
     .gate-btn strong { display: block; font-size: 15px; }
     .gate-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .gate-record { font-size: 11px; font-weight: 800; margin-top: 5px !important; }
+
+    /* LED-Rahmen für Jahres-Quote */
+    .led-neutral { border-color: rgba(148, 163, 184, 0.55); box-shadow: 0 0 8px rgba(148, 163, 184, 0.16); }
+    .led-gold {
+      border-color: #facc15;
+      animation: ledGold 1.9s ease-in-out infinite;
+    }
+    .led-green {
+      border-color: #22c55e;
+      animation: ledGreen 2.1s ease-in-out infinite;
+    }
+    .led-yellow {
+      border-color: #eab308;
+      animation: ledYellow 1.8s ease-in-out infinite;
+    }
+    .led-red {
+      border-color: #ef4444;
+      animation: ledRed 1.15s ease-in-out infinite;
+    }
+    @keyframes ledGold {
+      0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.18); border-color: #eab308; }
+      50% { box-shadow: 0 0 24px rgba(254, 240, 138, 0.92), inset 0 0 14px rgba(254, 240, 138, 0.35); border-color: #fef9c3; }
+    }
+    @keyframes ledGreen {
+      0%, 100% { box-shadow: 0 0 9px rgba(34, 197, 94, 0.38), inset 0 0 6px rgba(34, 197, 94, 0.14); border-color: #16a34a; }
+      50% { box-shadow: 0 0 20px rgba(74, 222, 128, 0.8), inset 0 0 12px rgba(74, 222, 128, 0.28); border-color: #86efac; }
+    }
+    @keyframes ledYellow {
+      0%, 100% { box-shadow: 0 0 8px rgba(234, 179, 8, 0.35); border-color: #ca8a04; }
+      50% { box-shadow: 0 0 16px rgba(253, 224, 71, 0.72); border-color: #fde047; }
+    }
+    @keyframes ledRed {
+      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.55), inset 0 0 8px rgba(239, 68, 68, 0.2); border-color: #dc2626; }
+      50% { box-shadow: 0 0 24px rgba(248, 113, 113, 0.95), inset 0 0 14px rgba(248, 113, 113, 0.34); border-color: #fca5a5; }
+    }
+
     button, select, input {
       font: inherit; font-size: 13px; border-radius: 9px; border: 1px solid var(--line);
       background: var(--card-2); color: var(--text); padding: 7px 10px;
@@ -330,7 +368,7 @@
       <div class="shame-card" id="shameBox"></div>
       <div class="card gate-card" id="identityGate">
         <h2 style="margin:0 0 4px;font-size:18px;">Wer schaut gerade rein?</h2>
-        <div class="hint">Mit deiner Auswahl bestätigst du deinen Besuch (zuletzt online) und schaltest deine Zeile frei.</div>
+        <div class="hint">LED-Rahmen &amp; Bilanz zählen abgelaufene Spieltage im laufenden Jahr (Absagen wiegen schwerer).</div>
         <div class="gate-grid" id="gateGrid"></div>
       </div>
     </div>
@@ -395,6 +433,7 @@
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
       var STORAGE_KEY = "gbb_2027_cache";
       var SEEN_COOLDOWN_MS = 5 * 60 * 1000;
+      var CURRENT_YEAR = new Date().getFullYear();
       var WANTED_LINES = [
         "Fahndung läuft: Kein Bock? 😉",
         "Angeblich superwichtige Termine im Leben 😄",
@@ -433,6 +472,7 @@
       var state = {
         passcode: "2027",
         lastSeen: {},
+        seasonStats: { year: CURRENT_YEAR, countedEventIds: [], players: {} },
         events: [
           { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {} }
         ]
@@ -440,13 +480,34 @@
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
       var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
 
+      function normalizeSeasonStats(raw) {
+        var out = { year: CURRENT_YEAR, countedEventIds: [], players: {} };
+        if (raw && typeof raw === "object") {
+          if (Number(raw.year) === CURRENT_YEAR) {
+            out.countedEventIds = Array.isArray(raw.countedEventIds) ? raw.countedEventIds.slice() : [];
+            for (var i = 0; i < PLAYERS.length; i++) {
+              var p = PLAYERS[i], src = (raw.players && raw.players[p]) || {};
+              out.players[p] = { attended: Math.max(0, parseInt(src.attended, 10) || 0), missed: Math.max(0, parseInt(src.missed, 10) || 0) };
+            }
+            return out;
+          }
+        }
+        for (var j = 0; j < PLAYERS.length; j++) out.players[PLAYERS[j]] = { attended: 0, missed: 0 };
+        return out;
+      }
+
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           var p = JSON.parse(cached);
-          if (p && Array.isArray(p.events)) { state = p; state.lastSeen = state.lastSeen || {}; }
+          if (p && Array.isArray(p.events)) {
+            state = p;
+            state.lastSeen = state.lastSeen || {};
+            state.seasonStats = normalizeSeasonStats(state.seasonStats);
+          }
         }
       } catch (e) {}
+      state.seasonStats = normalizeSeasonStats(state.seasonStats);
 
       var identityGateWrap = document.getElementById("identityGateWrap");
       var gateHero = document.getElementById("gateHero");
@@ -491,6 +552,42 @@
       function eventEndTs(d) { var p = String(d || "").split("-"); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59, 999).getTime() : NaN; }
       function isPastEvent(d) { var end = eventEndTs(d); return !isNaN(end) && Date.now() > end; }
       function eventStartTs(d) { var p = String(d || "").split("-"); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], 10, 0, 0, 0).getTime() : NaN; }
+      function isCountdownFinished(d) { var ts = eventStartTs(d); return !isNaN(ts) && Date.now() >= ts; }
+
+      function settleExpiredCountdowns() {
+        state.seasonStats = normalizeSeasonStats(state.seasonStats);
+        var changed = false;
+        for (var i = 0; i < state.events.length; i++) {
+          var ev = state.events[i];
+          if (!ev || !ev.id || !isCountdownFinished(ev.date)) continue;
+          if (state.seasonStats.countedEventIds.indexOf(ev.id) !== -1) continue;
+          var entries = ev.entries || {};
+          for (var j = 0; j < PLAYERS.length; j++) {
+            var p = PLAYERS[j], e = entries[p] || {};
+            var st = state.seasonStats.players[p] || { attended: 0, missed: 0 };
+            if (e.vote === "yes") st.attended++;
+            else if (e.vote === "no") st.missed++;
+            state.seasonStats.players[p] = st;
+          }
+          state.seasonStats.countedEventIds.push(ev.id);
+          changed = true;
+        }
+        return changed;
+      }
+
+      function getPlayerLedInfo(name) {
+        var st = (state.seasonStats && state.seasonStats.players && state.seasonStats.players[name]) || { attended: 0, missed: 0 };
+        var att = st.attended || 0, mis = st.missed || 0;
+        var label = CURRENT_YEAR + ": " + att + "× dabei · " + mis + "× raus";
+        if (att === 0 && mis === 0) return { cls: "led-neutral", color: "#cbd5e1", label: label };
+        var score = att - mis * 2.2;
+        if (mis === 0 && att > 0) return { cls: "led-gold", color: "#fef08a", label: "★ " + label };
+        if (score >= 1.5) return { cls: "led-gold", color: "#fef08a", label: "★ " + label };
+        if (score >= 0.2) return { cls: "led-green", color: "#86efac", label: label };
+        if (score > -1.5) return { cls: "led-yellow", color: "#fde047", label: label };
+        return { cls: "led-red", color: "#fca5a5", label: "⚠ " + label };
+      }
+
       function getNextCountdownEventId() {
         var now = Date.now(), upId = "", upTs = Infinity, fbId = "", fbTs = Infinity;
         for (var i = 0; i < state.events.length; i++) {
@@ -559,6 +656,8 @@
         };
       }
       function updateCountdowns() {
+        var settled = settleExpiredCountdowns();
+        if (settled) { saveCache(); render(); saveRemote(); return; }
         document.querySelectorAll("[data-cd]").forEach(function (el) {
           var info = cdInfo(el.dataset.cd);
           el.textContent = info.text;
@@ -588,7 +687,6 @@
         var honorTickerHtml = sum.yesNames.length > 0
           ? '<div class="honor-ticker" id="honorTicker">' + esc(HONOR_LINES[honorIdx % HONOR_LINES.length]) + '</div>'
           : '';
-        var pendingNames = sum.openNames.concat(sum.maybeNames);
 
         gateHero.innerHTML =
           '<div class="hero-kicker">Nächster Spieltag · Live-Stand</div>' +
@@ -655,7 +753,8 @@
         var line = pastCount === 0
           ? "Bisher 0× gespielt – sobald ein Spieltag durch ist, zählt die Bilanz hier automatisch mit."
           : "Bisher " + pastCount + "× gespielt – " + parts.join(", ") + ".";
-        seasonStats.innerHTML = '<div class="ev-head"><strong>Saison-Bilanz (vergangene Spieltage)</strong><span class="pill">' + pastCount + ' beendet</span></div><div class="hint" style="margin-top:4px;">' + esc(line) + "</div>";
+        var settledCount = (state.seasonStats && state.seasonStats.countedEventIds) ? state.seasonStats.countedEventIds.length : 0;
+        seasonStats.innerHTML = '<div class="ev-head"><strong>Saison-Bilanz ' + CURRENT_YEAR + '</strong><span class="pill">' + settledCount + ' verbucht · ' + pastCount + ' beendet</span></div><div class="hint" style="margin-top:4px;">' + esc(line) + "</div>";
       }
       function ampelTrack(st) {
         var isY = st === "yellow" || st === "green", isG = st === "green";
@@ -665,7 +764,12 @@
       function renderGate() {
         state.lastSeen = state.lastSeen || {};
         gateGrid.innerHTML = PLAYERS.map(function (p) {
-          return '<button type="button" class="gate-btn ' + playerClass(p) + '" data-choose="' + p + '"><strong class="player-name">' + esc(p) + "</strong><span>" + esc(fmtSeen(state.lastSeen[p])) + "</span></button>";
+          var led = getPlayerLedInfo(p);
+          return '<button type="button" class="gate-btn ' + playerClass(p) + ' ' + led.cls + '" data-choose="' + p + '">' +
+            '<strong class="player-name">' + esc(p) + '</strong>' +
+            '<span class="gate-record" style="color:' + led.color + '">' + esc(led.label) + '</span>' +
+            '<span>' + esc(fmtSeen(state.lastSeen[p])) + '</span>' +
+          '</button>';
         }).join("");
       }
       function isCollapsed(ev, nextCdId) {
@@ -754,8 +858,13 @@
         state.lastSeen[player] = new Date(now).toISOString(); saveCache(); saveRemote();
       }
       function applyRemoteRecord(record) {
-        state.passcode = String(record.passcode || "2027"); state.lastSeen = record.lastSeen || state.lastSeen || {}; state.events = record.events;
+        state.passcode = String(record.passcode || "2027");
+        state.lastSeen = record.lastSeen || state.lastSeen || {};
+        state.seasonStats = normalizeSeasonStats(record.seasonStats || state.seasonStats);
+        state.events = record.events;
+        var settled = settleExpiredCountdowns();
         pendingRemoteState = null; saveCache(); render(); setStatus("live synchron");
+        if (settled) saveRemote();
       }
       function loadRemote(forceApply) {
         setStatus("lädt…");
@@ -862,7 +971,10 @@
             var parsed = JSON.parse(String(r.result || ""));
             if (!parsed || !Array.isArray(parsed.events)) return alert("Ungültiges Backup-Format.");
             if (!confirm("Aktuelle Daten mit dem Backup überschreiben?")) return;
-            state.passcode = String(parsed.passcode || state.passcode || "2027"); state.lastSeen = parsed.lastSeen || {}; state.events = parsed.events;
+            state.passcode = String(parsed.passcode || state.passcode || "2027");
+            state.lastSeen = parsed.lastSeen || {};
+            state.seasonStats = normalizeSeasonStats(parsed.seasonStats);
+            state.events = parsed.events;
             pendingRemoteState = null; editingEventId = ""; collapsedMap = {}; render(); saveRemote(); alert("Backup wiederhergestellt.");
           } catch (err) { alert("JSON konnte nicht gelesen werden."); }
         };
@@ -875,6 +987,7 @@
         state.passcode = n; document.getElementById("newPassInput").value = ""; saveRemote(); alert("Zugangscode aktualisiert.");
       });
 
+      if (settleExpiredCountdowns()) saveCache();
       render();
       loadRemote(true);
       setInterval(updateCountdowns, 1000);
