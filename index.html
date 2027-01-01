@@ -81,6 +81,22 @@
       background: rgba(14, 14, 17, 0.65); border: 1px solid #2e2e3a;
       border-radius: 10px; padding: 8px 10px;
     }
+    .hero-tile.hall-of-honor {
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.42) 0%, rgba(14, 14, 17, 0.78) 55%, rgba(113, 63, 18, 0.38) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.72);
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.16), inset 0 0 12px rgba(34, 197, 94, 0.12);
+    }
+    .honor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .honor-badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(253, 224, 71, 0.65); color: #fef08a;
+    }
+    .honor-ticker {
+      margin-top: 7px; font-size: 12px; color: #fef9c3; font-weight: 600;
+      background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.45);
+      border-radius: 8px; padding: 6px 9px;
+    }
     .hero-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .hero-value { font-size: 13px; font-weight: 700; color: var(--text); }
     .hero-names { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
@@ -96,8 +112,8 @@
     .chip-pulse-slow { animation: chipPulseSlow 2.6s ease-in-out infinite; }
     .chip-pulse-fast { animation: chipPulseFast 0.72s ease-in-out infinite; }
     @keyframes chipPulseSlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.65; transform: scale(0.985); }
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 rgba(234, 179, 8, 0); }
+      50% { opacity: 0.72; transform: scale(1.02); box-shadow: 0 0 8px rgba(234, 179, 8, 0.35); }
     }
     @keyframes chipPulseFast {
       0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.14); }
@@ -377,7 +393,18 @@
         "Sagt 'nein', meint aber eigentlich 'ich hab Angst vor den Treffern' 😂",
         "Taktischer Rückzug noch vor dem ersten Chrono-Schuss 😉",
         "Hat das Wort 'MagFed' gehört und sich versteckt 😄",
-        "Vermisst auf der Anfahrt nach Löhme – letzte Sichtung: Couch 😉"
+        "Vermisst auf der Anfahrt nach Löhme – letzte Sichtung: Couch 😉",
+        "Schickt stattdessen eine Taube mit 'Sorry, keine Zeit' 🕊️😄",
+        "Akku vom Tatendrang heute leider bei 0 % 😉",
+        "Hat den Wecker gehört und direkt Asyl beantragt 😅",
+        "Wurde zuletzt gesehen, wie er die Maske putzt – und wieder weglegt 🙂"
+      ];
+      var HONOR_LINES = [
+        "⚔️ Unsterblich in der Ehre: Diese Legenden stellen sich jedem Treffer!",
+        "🛡️ Ewiger Ruhm! Wer hier zusagt, trägt die Krone von Löhme.",
+        "🏆 Ehrenlegion GC Bad Boys: Kein Regen, kein Wind, nur pures Heldentum!",
+        "🔥 Mythos auf dem Feld: Mit diesen Kriegern wird selbst das Deckungsspiel zur Oper!",
+        "👑 Goldene Chronos für diese Truppe – Geschichte wird heute geschrieben!"
       ];
 
       var state = {
@@ -388,7 +415,7 @@
         ]
       };
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
-      var collapsedMap = {}, wantedIdx = 0;
+      var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
 
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
@@ -535,6 +562,9 @@
         var guestText = sum.guests === 1 ? "+ 1 Gast" : "+ " + sum.guests + " Gäste";
         var chrisAskedText = sum.chrisAsked === "yes" ? "Ja (gefragt)" : (sum.chrisAsked === "no" ? "Nein (noch nicht)" : "noch offen");
         var namesHtml = renderChips(sum.yesNames, "chip-pulse-slow", "Noch niemand auf „Dabei“");
+        var honorTickerHtml = sum.yesNames.length > 0
+          ? '<div class="honor-ticker" id="honorTicker">' + esc(HONOR_LINES[honorIdx % HONOR_LINES.length]) + '</div>'
+          : '';
         var pendingNames = sum.openNames.concat(sum.maybeNames);
         var remindHtml = pendingNames.length > 0
           ? '<div class="hero-remind"><strong>Erinnerung:</strong> Noch ausstehend / Vielleicht für diesen Termin: ' + esc(pendingNames.join(", ")) + "</div>"
@@ -551,7 +581,11 @@
             '<div class="hero-tile"><div class="hero-label">Voraussichtlicher Tag</div><div class="hero-value">' + esc(sum.dayLabel) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Bisher dabei</div><div class="hero-value">' + sum.yes + ' Personen ' + esc(guestText) + '</div></div>' +
             '<div class="hero-tile"><div class="hero-label">Chris: Gäste angefragt</div><div class="hero-value">' + esc(chrisAskedText) + '</div></div>' +
-            '<div class="hero-tile" style="grid-column:1 / -1;"><div class="hero-label">Wer hat „Dabei“ geklickt</div><div class="hero-names">' + namesHtml + '</div></div>' +
+            '<div class="hero-tile hall-of-honor" style="grid-column:1 / -1;">' +
+              '<div class="honor-head"><div class="hero-label" style="color:#fef08a;margin:0;">Halle der Ehre · „Dabei“ geklickt</div><span class="honor-badge">⚔️ Ehrenlegion</span></div>' +
+              '<div class="hero-names">' + namesHtml + '</div>' +
+              honorTickerHtml +
+            '</div>' +
           '</div>';
 
         var hasShame = sum.outNames.length > 0;
@@ -828,8 +862,11 @@
       setInterval(updateCountdowns, 1000);
       setInterval(function () {
         wantedIdx++;
+        honorIdx++;
         var t = document.getElementById("wantedTicker");
         if (t) t.textContent = WANTED_LINES[wantedIdx % WANTED_LINES.length];
+        var h = document.getElementById("honorTicker");
+        if (h) h.textContent = HONOR_LINES[honorIdx % HONOR_LINES.length];
       }, 5000);
       setInterval(function () { if (!isEditingDraft && !editingEventId) loadRemote(false); }, 30000);
     })();
