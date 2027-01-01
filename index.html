@@ -116,7 +116,23 @@
       0%, 100% { background: #1d0e12; border-color: #ef4444; }
       50% { background: #361017; border-color: #fca5a5; }
     }
-    .shame-title { font-size: 12px; font-weight: 800; color: #fca5a5; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+    .shame-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .shame-beacon {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 7px;
+      background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.7);
+      animation: beaconBlink 0.9s ease-in-out infinite;
+    }
+    @keyframes beaconBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.92); }
+    }
+    .shame-title { font-size: 12px; font-weight: 800; color: #fca5a5; letter-spacing: 0.04em; text-transform: uppercase; }
+    .wanted-ticker {
+      margin-top: 7px; font-size: 12px; color: #fecaca;
+      background: rgba(14, 14, 17, 0.65); border: 1px dashed rgba(248, 113, 113, 0.45);
+      border-radius: 8px; padding: 5px 9px;
+    }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
@@ -322,6 +338,13 @@
       var FIELDS = ["Paintball Löhme", "Camp Heidekrug", "Go Paintball", "Anderes Feld"];
       var STORAGE_KEY = "gbb_2027_cache";
       var SEEN_COOLDOWN_MS = 5 * 60 * 1000;
+      var WANTED_LINES = [
+        "Fahndung läuft: Kein Bock? 😉",
+        "Angeblich superwichtige Termine im Leben 😄",
+        "Prioritäten neu gewürfelt – Paintball war wohl nicht oben 😉",
+        "Ausrede in Arbeit, Paintball-Kiste bleibt zu 😅",
+        "Feld ruft, aber der Stuhl klebt heute 🙂"
+      ];
 
       var state = {
         passcode: "2027",
@@ -331,7 +354,7 @@
         ]
       };
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
-      var collapsedMap = {};
+      var collapsedMap = {}, wantedIdx = 0;
 
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
@@ -498,13 +521,17 @@
         shameBox.classList.remove("hidden");
         shameBox.classList.toggle("has-shame", hasShame);
         var shameChips = renderChips(sum.outNames, "chip-pulse-fast", "Keiner raus – aktuell keine Schande.");
-        var maybeChips = renderChips(sum.maybeNames, "chip-pulse-fast", "Niemand auf Vielleicht.");
-        var openChips = renderChips(sum.openNames, "chip-pulse-fast", "Alle haben abgestimmt.");
+        var combinedPending = sum.maybeNames.concat(sum.openNames);
+        var pendingChips = renderChips(combinedPending, "chip-pulse-fast", "Alle haben abgestimmt.");
+        var beaconHtml = hasShame ? '<span class="shame-beacon" title="Warnung">☢</span>' : '';
+        var tickerHtml = hasShame
+          ? '<div class="wanted-ticker" id="wantedTicker">' + esc(WANTED_LINES[wantedIdx % WANTED_LINES.length]) + '</div>'
+          : '';
         shameBox.innerHTML =
-          '<div class="shame-title">Spieler der Schande (Raus)</div>' +
+          '<div class="shame-head">' + beaconHtml + '<div class="shame-title">Spieler der Schande (Raus)</div></div>' +
           '<div class="hero-names">' + shameChips + '</div>' +
-          '<div class="open-line"><strong>Vielleicht:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + maybeChips + '</span></div>' +
-          '<div class="open-line"><strong>Noch nicht geäußert:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + openChips + '</span></div>';
+          tickerHtml +
+          '<div class="open-line"><strong>Vielleicht / noch nicht abgestimmt:</strong> <span class="hero-names" style="display:inline-flex;vertical-align:middle;">' + pendingChips + '</span></div>';
 
         mainHero.innerHTML =
           '<div class="ev-head">' +
@@ -753,6 +780,11 @@
       render();
       loadRemote(true);
       setInterval(updateCountdowns, 1000);
+      setInterval(function () {
+        wantedIdx++;
+        var t = document.getElementById("wantedTicker");
+        if (t) t.textContent = WANTED_LINES[wantedIdx % WANTED_LINES.length];
+      }, 5000);
       setInterval(function () { if (!isEditingDraft && !editingEventId) loadRemote(false); }, 30000);
     })();
   </script>
