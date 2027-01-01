@@ -45,10 +45,16 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
     }
     .hero-banner {
+      position: relative;
       background: linear-gradient(135deg, #1b1113 0%, #17171c 55%, #282008 100%);
       border: 1px solid rgba(234, 179, 8, 0.48);
       border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .hero-sync-corner {
+      position: absolute; top: 12px; right: 14px;
+      font-size: 11px; color: var(--muted); text-align: right; z-index: 2;
+      max-width: 56%;
     }
     .weather-archive-strip {
       display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -58,7 +64,7 @@
     }
     .hero-kicker {
       font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: #fde047; margin-bottom: 4px;
+      color: #fde047; margin-bottom: 4px; padding-right: 110px;
     }
     .hero-title { font-size: 18px; font-weight: 800; margin: 0 0 2px; }
     .hero-cd {
@@ -168,9 +174,6 @@
     }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-    .bar, .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
-    }
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .season-card { border-color: rgba(234, 179, 8, 0.32); }
     .event-card { border-color: rgba(234, 179, 8, 0.28); }
@@ -178,7 +181,6 @@
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
 
-    /* 2-Spalten-Raster auch auf schmalen Screens beibehalten */
     .gate-grid, .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 
     @property --sweep-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -223,7 +225,7 @@
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: #e2e8f0;
       white-space: nowrap;
     }
-    .btn-settings { font-size: 11px; padding: 4px 8px; border-color: rgba(234, 179, 8, 0.55); color: #fde047; align-self: flex-start; }
+    .btn-settings { font-size: 10px; padding: 4px 7px; border-color: rgba(234, 179, 8, 0.55); color: #fde047; }
 
     .weather-slot-btn {
       background: linear-gradient(145deg, rgba(14, 116, 144, 0.25), rgba(20, 83, 45, 0.22));
@@ -247,7 +249,6 @@
     }
     .hourly-row:last-child { border-bottom: none; }
 
-    /* Logbuch-Box (Chatfenster-Stil, unveränderbar, klickbar zum Aufklappen) */
     .log-card {
       background: #121217; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 13px; padding: 10px 12px; margin-bottom: 12px;
     }
@@ -384,11 +385,8 @@
       <div class="bar">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span class="status"><strong>Angemeldet als:</strong> <span id="summaryPlayerLabel">–</span></span>
-          <button id="openMySettingsBtn" type="button" class="primary">Meine Einstellungen</button>
-          <button id="backToGateBtn" type="button">Startseite</button>
-          <button id="refreshBtn" type="button">Abgleichen</button>
         </div>
-        <div class="status" id="syncStatus">Startet…</div>
+        <button id="refreshBtn" type="button">Abgleichen</button>
       </div>
 
       <div class="card season-card" id="seasonStats"></div>
@@ -503,6 +501,7 @@
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
       var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
       var weatherCache = {}, showHourlyPanel = false, logExpanded = false;
+      var lastSyncHtml = "Stand: bereit";
 
       function normalizeVisitCounts(raw) {
         var out = {};
@@ -555,7 +554,6 @@
       var hourlyContainer = document.getElementById("hourlyContainer");
       var seasonStats = document.getElementById("seasonStats");
       var settingsEventsList = document.getElementById("settingsEventsList");
-      var syncStatus = document.getElementById("syncStatus");
       var settingsSyncStatus = document.getElementById("settingsSyncStatus");
       var importFileInput = document.getElementById("importFileInput");
 
@@ -564,8 +562,10 @@
       function setStatus(t, ok) {
         var extra = pendingRemoteState ? ' · <button type="button" id="applyPendingBtn" style="padding:2px 7px;font-size:11px;">Neuigkeiten übernehmen</button>' : "";
         var html = 'Stand: <strong style="color:' + (ok === false ? "#fca5a5" : "#86efac") + '">' + esc(t) + "</strong>" + extra;
-        syncStatus.innerHTML = html;
+        lastSyncHtml = html;
         settingsSyncStatus.innerHTML = html;
+        var corner = document.getElementById("heroSyncCorner");
+        if (corner) corner.innerHTML = html;
       }
       function fmtDate(d) { var p = String(d || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(d || ""); }
       function fmtStamp(iso) {
@@ -889,6 +889,7 @@
           : "";
 
         summaryHero.innerHTML =
+          '<div class="hero-sync-corner" id="heroSyncCorner">' + lastSyncHtml + '</div>' +
           archiveStripHtml +
           '<div class="hero-kicker">Zusammenfassung · Nächster Spieltag</div>' +
           '<div class="hero-title">' + esc(nextEv.title) + '</div>' +
@@ -932,7 +933,10 @@
           var dTxt = fmtDayLabel(e.day);
           var visits = state.visitCounts[p] || 0;
           var btnHtml = p === activePlayer
-            ? '<button type="button" class="btn-settings" data-open-settings="' + p + '">Einstellungen</button>'
+            ? '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">' +
+                '<button type="button" class="btn-settings" data-open-settings="' + p + '">Einstellungen</button>' +
+                '<button type="button" class="btn-settings" data-back-gate="1">Zurück zur Hauptseite</button>' +
+              '</div>'
             : "";
           return '<div class="roster-tile ' + playerClass(p) + '">' +
             '<div><div class="roster-top"><span class="roster-name">' + esc(p) + '</span><span class="visit-pill">' + visits + '× besucht</span></div>' +
@@ -1088,6 +1092,12 @@
       rosterCard.addEventListener("click", function (e) {
         var sBtn = e.target.closest("button[data-open-settings]");
         if (sBtn) { screen = "settings"; appendLog(activePlayer, "hat eigene Einstellungen geöffnet."); render(); saveRemote(); return; }
+        var gBtn = e.target.closest("button[data-back-gate]");
+        if (gBtn) {
+          screen = "gate"; unlocked = false; editingEventId = ""; showHourlyPanel = false;
+          document.getElementById("adminBox").classList.remove("open");
+          render(); return;
+        }
         var wBtn = e.target.closest("#weatherSlotBtn");
         if (wBtn && !wBtn.disabled) { showHourlyPanel = !showHourlyPanel; renderSummary(); }
       });
@@ -1098,9 +1108,7 @@
       hourlyContainer.addEventListener("click", function (e) {
         if (e.target && e.target.id === "closeHourlyBtn") { showHourlyPanel = false; renderHourly(); }
       });
-      document.getElementById("openMySettingsBtn").addEventListener("click", function () { screen = "settings"; appendLog(activePlayer, "hat eigene Einstellungen geöffnet."); render(); saveRemote(); });
       document.getElementById("backToSummaryBtn").addEventListener("click", function () { screen = "summary"; render(); });
-      document.getElementById("backToGateBtn").addEventListener("click", function () { screen = "gate"; unlocked = false; editingEventId = ""; showHourlyPanel = false; document.getElementById("adminBox").classList.remove("open"); render(); });
       document.getElementById("refreshBtn").addEventListener("click", function () { loadRemote(false); });
 
       document.body.addEventListener("click", function (e) {
