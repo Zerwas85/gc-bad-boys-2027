@@ -168,6 +168,9 @@
     }
     .open-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
+    .bar, .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    }
     .bar { border-color: rgba(214, 40, 40, 0.35); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .season-card { border-color: rgba(234, 179, 8, 0.32); }
     .event-card { border-color: rgba(234, 179, 8, 0.28); }
@@ -175,9 +178,8 @@
     .admin-card { border-color: rgba(234, 179, 8, 0.22); }
     .gate-card { border-color: rgba(234, 179, 8, 0.35); padding: 18px; }
 
-    /* 2-Spalten-Kacheloptik wie vorher */
-    .gate-grid, .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-    @media (max-width: 560px) { .gate-grid, .roster-grid { grid-template-columns: 1fr; } }
+    /* 2-Spalten-Raster auch auf schmalen Screens beibehalten */
+    .gate-grid, .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 
     @property --sweep-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
     @keyframes sweepSpin { to { --sweep-angle: 360deg; } }
@@ -188,16 +190,16 @@
     }
     .gate-btn:hover { transform: translateY(-1px); }
     .gate-btn-inner {
-      display: block; width: 100%; height: 100%; background: #15151b; border-radius: 10px; padding: 11px 12px;
+      display: block; width: 100%; height: 100%; background: #15151b; border-radius: 10px; padding: 10px 11px;
     }
     .p-zerwas.gate-btn  { --g-c1: #7f1d1d; --g-c2: #ef4444; --g-c3: #fca5a5; }
     .p-junior.gate-btn  { --g-c1: #1e3a8a; --g-c2: #3b82f6; --g-c3: #93c5fd; }
     .p-phil.gate-btn    { --g-c1: #581c87; --g-c2: #a855f7; --g-c3: #e9d5ff; }
     .p-chantal.gate-btn { --g-c1: #3f6212; --g-c2: #a3e635; --g-c3: #ecfccb; }
     .p-chris.gate-btn   { --g-c1: #14532d; --g-c2: #4ade80; --g-c3: #dcfce7; }
-    .gate-btn strong { display: block; font-size: 15px; }
-    .gate-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .gate-record { font-size: 11px; font-weight: 800; margin-top: 5px !important; }
+    .gate-btn strong { display: block; font-size: 14px; }
+    .gate-btn span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .gate-record { font-size: 10px; font-weight: 800; margin-top: 4px !important; }
 
     .led-neutral { box-shadow: 0 0 8px rgba(148, 163, 184, 0.22); }
     .led-gold { animation: sweepSpin 3.4s linear infinite, ledGold 1.9s ease-in-out infinite; }
@@ -211,40 +213,69 @@
 
     .roster-tile {
       background: var(--card-2); border: 1px solid var(--line); border-left-width: 4px;
-      border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      border-radius: 11px; padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0;
     }
-    .roster-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .roster-name { font-size: 14px; font-weight: 800; }
-    .roster-sub { font-size: 11px; color: var(--muted); }
+    .roster-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+    .roster-name { font-size: 13px; font-weight: 800; }
+    .roster-sub { font-size: 10px; color: var(--muted); line-height: 1.3; }
     .visit-pill {
-      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: #e2e8f0;
       white-space: nowrap;
     }
-    .btn-settings { font-size: 12px; padding: 5px 10px; border-color: rgba(234, 179, 8, 0.55); color: #fde047; align-self: flex-start; }
+    .btn-settings { font-size: 11px; padding: 4px 8px; border-color: rgba(234, 179, 8, 0.55); color: #fde047; align-self: flex-start; }
 
-    /* 6. Slot unten rechts: Wetter-Button (ab 14 Tage vorher aktiv) */
     .weather-slot-btn {
       background: linear-gradient(145deg, rgba(14, 116, 144, 0.25), rgba(20, 83, 45, 0.22));
-      border: 1px dashed rgba(56, 189, 248, 0.65); border-radius: 12px; padding: 12px;
-      text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px;
-      min-height: 92px; width: 100%;
+      border: 1px dashed rgba(56, 189, 248, 0.65); border-radius: 11px; padding: 10px;
+      text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+      min-height: 86px; width: 100%;
     }
     .weather-slot-btn:disabled {
       opacity: 0.55; cursor: not-allowed; background: #14141a; border-color: #3f3f4e; color: #94a3b8;
     }
-    .weather-slot-icon { font-size: 20px; line-height: 1; }
-    .weather-slot-title { font-size: 13px; font-weight: 800; color: #e0f2fe; }
-    .weather-slot-sub { font-size: 11px; color: #bae6fd; }
+    .weather-slot-icon { font-size: 18px; line-height: 1; }
+    .weather-slot-title { font-size: 12px; font-weight: 800; color: #e0f2fe; }
+    .weather-slot-sub { font-size: 10px; color: #bae6fd; }
     .hourly-panel {
-      margin-top: 10px; padding: 9px 10px; border-radius: 10px;
-      background: #0b0c10; border: 1px solid rgba(56, 189, 248, 0.4); max-height: 240px; overflow-y: auto;
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: #0b0c10; border: 1px solid rgba(56, 189, 248, 0.4); max-height: 220px; overflow-y: auto;
     }
     .hourly-row {
       display: flex; justify-content: space-between; gap: 8px; font-size: 11px;
       padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-variant-numeric: tabular-nums;
     }
     .hourly-row:last-child { border-bottom: none; }
+
+    /* Logbuch-Box (Chatfenster-Stil, unveränderbar, klickbar zum Aufklappen) */
+    .log-card {
+      background: #121217; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 13px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .log-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none;
+    }
+    .log-title { font-size: 12px; font-weight: 800; color: #e2e8f0; letter-spacing: 0.03em; }
+    .log-feed {
+      margin-top: 7px; max-height: 108px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      padding-right: 2px;
+    }
+    .log-feed.expanded { max-height: 360px; }
+    .log-item {
+      font-size: 11px; line-height: 1.35; padding: 4px 8px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--line);
+    }
+    .log-time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 5px; }
+    .log-player { font-weight: 800; margin-right: 4px; }
+    .log-item.p-zerwas { border-left-color: var(--p-zerwas); }
+    .log-item.p-zerwas .log-player { color: #fca5a5; }
+    .log-item.p-junior { border-left-color: var(--p-junior); }
+    .log-item.p-junior .log-player { color: #93c5fd; }
+    .log-item.p-phil { border-left-color: var(--p-phil); }
+    .log-item.p-phil .log-player { color: #d8b4fe; }
+    .log-item.p-chris { border-left-color: var(--p-chris); }
+    .log-item.p-chris .log-player { color: #bbf7d0; }
+    .log-item.p-chantal { border-left-color: var(--p-chantal); }
+    .log-item.p-chantal .log-player { color: #ecfccb; }
 
     button, select, input {
       font: inherit; font-size: 13px; border-radius: 9px; border: 1px solid var(--line);
@@ -305,7 +336,6 @@
       background: var(--card-2); border: 1px solid var(--line); border-left-width: 4px;
       border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
     }
-    .player-meta { display: flex; flex-direction: column; gap: 2px; }
     .last-seen { font-size: 11px; color: var(--muted); }
     .p-zerwas { border-left-color: var(--p-zerwas); border-color: rgba(239, 68, 68, 0.28); }
     .p-zerwas .player-name, .p-zerwas .roster-name { color: #fca5a5; }
@@ -362,9 +392,16 @@
       </div>
 
       <div class="card season-card" id="seasonStats"></div>
-
       <div class="card" id="rosterCard"></div>
       <div id="hourlyContainer"></div>
+
+      <div class="log-card" id="logCard">
+        <div class="log-head" id="toggleLogBtn">
+          <span class="log-title">📋 Logbuch · Aktionen bis zum Spieltag (<span id="logCount">0</span>)</span>
+          <span class="hint" id="logToggleLabel">Aufklappen</span>
+        </div>
+        <div class="log-feed" id="logFeed"></div>
+      </div>
     </div>
 
     <!-- SEITE 3: Eigene Einstellungen -->
@@ -455,6 +492,7 @@
         lastSeen: {},
         visitCounts: {},
         resetVisitEventIds: [],
+        activityLog: [],
         seasonStats: { year: CURRENT_YEAR, countedEventIds: [], players: {} },
         events: [
           { id: "ev-2027-02-06", date: "2027-02-06", title: "Spieltag Februar 2027", mode: "MagFed / Woodland", status: "red", entries: {}, modComments: {} }
@@ -464,7 +502,7 @@
       var screen = "gate";
       var activePlayer = "", unlocked = false, editingEventId = "", isEditingDraft = false, pendingRemoteState = null;
       var collapsedMap = {}, wantedIdx = 0, honorIdx = 0;
-      var weatherCache = {}, showHourlyPanel = false;
+      var weatherCache = {}, showHourlyPanel = false, logExpanded = false;
 
       function normalizeVisitCounts(raw) {
         var out = {};
@@ -497,12 +535,14 @@
             state.lastSeen = state.lastSeen || {};
             state.visitCounts = normalizeVisitCounts(state.visitCounts);
             state.resetVisitEventIds = Array.isArray(state.resetVisitEventIds) ? state.resetVisitEventIds.slice() : [];
+            state.activityLog = Array.isArray(state.activityLog) ? state.activityLog.slice() : [];
             state.seasonStats = normalizeSeasonStats(state.seasonStats);
           }
         }
       } catch (e) {}
       state.visitCounts = normalizeVisitCounts(state.visitCounts);
       state.resetVisitEventIds = Array.isArray(state.resetVisitEventIds) ? state.resetVisitEventIds : [];
+      state.activityLog = Array.isArray(state.activityLog) ? state.activityLog : [];
       state.seasonStats = normalizeSeasonStats(state.seasonStats);
 
       var gateScreen = document.getElementById("gateScreen");
@@ -528,6 +568,11 @@
         settingsSyncStatus.innerHTML = html;
       }
       function fmtDate(d) { var p = String(d || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(d || ""); }
+      function fmtStamp(iso) {
+        var ts = Date.parse(iso || ""); if (isNaN(ts)) return "";
+        var dt = new Date(ts), pad = function (n) { return String(n).padStart(2, "0"); };
+        return pad(dt.getDate()) + "." + pad(dt.getMonth() + 1) + ". " + pad(dt.getHours()) + ":" + pad(dt.getMinutes());
+      }
       function addDaysIso(d, days) {
         var p = String(d || "").split("-"); if (p.length !== 3) return d;
         var dt = new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0, 0); dt.setDate(dt.getDate() + days);
@@ -542,6 +587,25 @@
         return [d, addDaysIso(d, 1)];
       }
       function fmtWeekend(d) { var w = getWeekendDates(d); return "WE: Sa " + fmtDate(w[0]) + " / So " + fmtDate(w[1]); }
+      function fmtDayLabel(day) {
+        if (day === "sat") return "Samstag";
+        if (day === "sun") return "Sonntag";
+        if (day === "both") return "Egal";
+        return "";
+      }
+      function fmtNeedLabel(need) {
+        if (need === "ready") return "braucht nichts";
+        if (need === "paint") return "braucht eine Kiste Paint";
+        if (need === "ride") return "sucht Mitfahrt";
+        if (need === "equip") return "benötigt Equipment";
+        return "";
+      }
+      function appendLog(player, text) {
+        if (!player || !text) return;
+        state.activityLog = Array.isArray(state.activityLog) ? state.activityLog : [];
+        state.activityLog.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), ts: new Date().toISOString(), player: player, text: text });
+        if (state.activityLog.length > 150) state.activityLog.length = 150;
+      }
       function fmtSeen(iso) {
         if (!iso) return "Noch nie bestätigt";
         var ts = Date.parse(iso); if (isNaN(ts)) return "Noch nie bestätigt";
@@ -577,6 +641,7 @@
           }
           if (state.resetVisitEventIds.indexOf(ev.id) === -1) {
             for (var k = 0; k < PLAYERS.length; k++) state.visitCounts[PLAYERS[k]] = 0;
+            state.activityLog = [];
             state.resetVisitEventIds.push(ev.id);
             changed = true;
           }
@@ -755,6 +820,24 @@
         }
       }
 
+      function renderLog() {
+        var logs = Array.isArray(state.activityLog) ? state.activityLog : [];
+        var cntEl = document.getElementById("logCount");
+        var feedEl = document.getElementById("logFeed");
+        var lblEl = document.getElementById("logToggleLabel");
+        if (!cntEl || !feedEl || !lblEl) return;
+        cntEl.textContent = String(logs.length);
+        lblEl.textContent = logExpanded ? "Zuklappen" : "Aufklappen";
+        feedEl.classList.toggle("expanded", logExpanded);
+        if (!logs.length) {
+          feedEl.innerHTML = '<div class="hint">Noch keine Aktionen bis zum Spieltag protokolliert.</div>';
+          return;
+        }
+        feedEl.innerHTML = logs.map(function (item) {
+          return '<div class="log-item ' + playerClass(item.player) + '"><span class="log-time">' + esc(fmtStamp(item.ts)) + '</span><span class="log-player">' + esc(item.player) + '</span><span>' + esc(item.text) + '</span></div>';
+        }).join("");
+      }
+
       function updateCountdowns() {
         var settled = settleExpiredCountdowns();
         if (settled) { saveCache(); render(); saveRemote(); return; }
@@ -846,13 +929,14 @@
         var tilesHtml = PLAYERS.map(function (p) {
           var e = (nextEv.entries && nextEv.entries[p]) || {};
           var vTxt = e.vote === "yes" ? "✓ Dabei" : (e.vote === "maybe" ? "? Vielleicht" : (e.vote === "no" ? "✕ Raus" : "– Offen"));
+          var dTxt = fmtDayLabel(e.day);
           var visits = state.visitCounts[p] || 0;
           var btnHtml = p === activePlayer
             ? '<button type="button" class="btn-settings" data-open-settings="' + p + '">Einstellungen</button>'
             : "";
           return '<div class="roster-tile ' + playerClass(p) + '">' +
             '<div><div class="roster-top"><span class="roster-name">' + esc(p) + '</span><span class="visit-pill">' + visits + '× besucht</span></div>' +
-            '<div class="roster-sub">' + esc(vTxt) + (e.day ? " · " + esc(e.day.toUpperCase()) : "") + (e.field ? " · " + esc(e.field) : "") + '</div></div>' +
+            '<div class="roster-sub">' + esc(vTxt) + (dTxt ? " · " + esc(dTxt) : "") + (e.field ? " · " + esc(e.field) : "") + '</div></div>' +
             btnHtml +
           '</div>';
         }).join("");
@@ -871,6 +955,7 @@
           '<div class="roster-grid">' + tilesHtml + weatherSlotHtml + '</div>';
 
         renderHourly();
+        renderLog();
       }
 
       function isCollapsed(ev, nextCdId) {
@@ -954,6 +1039,7 @@
         state.lastSeen = state.lastSeen || {};
         state.visitCounts = normalizeVisitCounts(state.visitCounts);
         state.visitCounts[player] = (state.visitCounts[player] || 0) + 1;
+        appendLog(player, "hat sich eingeloggt (" + state.visitCounts[player] + ". Besuch).");
         var now = Date.now(), prev = Date.parse(state.lastSeen[player] || "");
         if (isNaN(prev) || (now - prev) >= SEEN_COOLDOWN_MS) state.lastSeen[player] = new Date(now).toISOString();
         saveCache(); saveRemote();
@@ -964,6 +1050,7 @@
         state.lastSeen = record.lastSeen || state.lastSeen || {};
         state.visitCounts = normalizeVisitCounts(record.visitCounts || state.visitCounts);
         state.resetVisitEventIds = Array.isArray(record.resetVisitEventIds) ? record.resetVisitEventIds.slice() : state.resetVisitEventIds;
+        state.activityLog = Array.isArray(record.activityLog) ? record.activityLog.slice() : state.activityLog;
         state.seasonStats = normalizeSeasonStats(record.seasonStats || state.seasonStats);
         state.events = record.events;
         var settled = settleExpiredCountdowns();
@@ -1000,14 +1087,18 @@
       });
       rosterCard.addEventListener("click", function (e) {
         var sBtn = e.target.closest("button[data-open-settings]");
-        if (sBtn) { screen = "settings"; render(); return; }
+        if (sBtn) { screen = "settings"; appendLog(activePlayer, "hat eigene Einstellungen geöffnet."); render(); saveRemote(); return; }
         var wBtn = e.target.closest("#weatherSlotBtn");
         if (wBtn && !wBtn.disabled) { showHourlyPanel = !showHourlyPanel; renderSummary(); }
+      });
+      document.getElementById("toggleLogBtn").addEventListener("click", function () {
+        logExpanded = !logExpanded;
+        renderLog();
       });
       hourlyContainer.addEventListener("click", function (e) {
         if (e.target && e.target.id === "closeHourlyBtn") { showHourlyPanel = false; renderHourly(); }
       });
-      document.getElementById("openMySettingsBtn").addEventListener("click", function () { screen = "settings"; render(); });
+      document.getElementById("openMySettingsBtn").addEventListener("click", function () { screen = "settings"; appendLog(activePlayer, "hat eigene Einstellungen geöffnet."); render(); saveRemote(); });
       document.getElementById("backToSummaryBtn").addEventListener("click", function () { screen = "summary"; render(); });
       document.getElementById("backToGateBtn").addEventListener("click", function () { screen = "gate"; unlocked = false; editingEventId = ""; showHourlyPanel = false; document.getElementById("adminBox").classList.remove("open"); render(); });
       document.getElementById("refreshBtn").addEventListener("click", function () { loadRemote(false); });
@@ -1029,28 +1120,39 @@
           var id = b.dataset.saveEdit, evE = state.events.find(function (x) { return x.id === id; }); if (!evE) return;
           var nd = document.getElementById("editDate_" + id).value, nt = document.getElementById("editTitle_" + id).value.trim(), nm = document.getElementById("editMode_" + id).value.trim() || "Paintball";
           if (!nd || !nt) return alert("Bitte Datum und Titel ausfüllen.");
-          evE.date = nd; evE.title = nt; evE.mode = nm; editingEventId = ""; render(); saveRemote();
+          evE.date = nd; evE.title = nt; evE.mode = nm; editingEventId = ""; appendLog(activePlayer, "änderte Termin „" + nt + "“ (" + fmtDate(nd) + ")."); render(); saveRemote();
         } else if (b.dataset.del && unlocked) {
           if (!confirm("Spieltag wirklich löschen?")) return;
-          state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; }); render(); saveRemote();
+          var evDel = state.events.find(function (x) { return x.id === b.dataset.del; });
+          state.events = state.events.filter(function (x) { return x.id !== b.dataset.del; });
+          appendLog(activePlayer, "löschte Termin „" + (evDel ? evDel.title : b.dataset.del) + "“."); render(); saveRemote();
         } else if (b.dataset.asked) {
           var evA = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evA || (isPastEvent(evA.date) && !unlocked)) return;
           evA.entries.Chris = evA.entries.Chris || makeEmptyEntry();
           evA.entries.Chris.askedGuests = (evA.entries.Chris.askedGuests === b.dataset.asked) ? "" : b.dataset.asked;
-          state.lastSeen.Chris = new Date().toISOString(); render(); saveRemote();
+          state.lastSeen.Chris = new Date().toISOString();
+          appendLog("Chris", evA.entries.Chris.askedGuests === "yes" ? "markierte: Gäste gefragt." : (evA.entries.Chris.askedGuests === "no" ? "markierte: Gäste noch nicht gefragt." : "setzte Gäste-Frage zurück."));
+          render(); saveRemote();
         } else if (b.dataset.v) {
           var ev = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!ev || (isPastEvent(ev.date) && !unlocked)) return;
           ev.entries[b.dataset.p] = ev.entries[b.dataset.p] || makeEmptyEntry();
           ev.entries[b.dataset.p].vote = b.dataset.v; if (b.dataset.v === "yes") ev.entries[b.dataset.p].reason = "";
-          state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
+          state.lastSeen[b.dataset.p] = new Date().toISOString();
+          var vLabel = b.dataset.v === "yes" ? "Ich bin dabei" : (b.dataset.v === "maybe" ? "Vielleicht" : "Raus");
+          appendLog(b.dataset.p, "stimmte ab: „" + vLabel + "“.");
+          render(); saveRemote();
         } else if (b.dataset.d) {
           var evD = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evD || (isPastEvent(evD.date) && !unlocked)) return;
           evD.entries[b.dataset.p] = evD.entries[b.dataset.p] || makeEmptyEntry();
-          evD.entries[b.dataset.p].day = b.dataset.d; state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
+          evD.entries[b.dataset.p].day = b.dataset.d; state.lastSeen[b.dataset.p] = new Date().toISOString();
+          appendLog(b.dataset.p, "wählte Wunschtag: " + fmtDayLabel(b.dataset.d) + ".");
+          render(); saveRemote();
         } else if (b.dataset.g !== undefined) {
           var evG = state.events.find(function (x) { return x.id === b.dataset.ev; }); if (!evG || (isPastEvent(evG.date) && !unlocked)) return;
           evG.entries[b.dataset.p] = evG.entries[b.dataset.p] || makeEmptyEntry();
-          evG.entries[b.dataset.p].guests = clampGuests(b.dataset.g); state.lastSeen[b.dataset.p] = new Date().toISOString(); render(); saveRemote();
+          evG.entries[b.dataset.p].guests = clampGuests(b.dataset.g); state.lastSeen[b.dataset.p] = new Date().toISOString();
+          appendLog(b.dataset.p, "setzte Gästezahl auf " + evG.entries[b.dataset.p].guests + ".");
+          render(); saveRemote();
         }
       });
 
@@ -1062,11 +1164,17 @@
           ev.modComments = ev.modComments || {};
           var txt = el.value.trim();
           if (txt) ev.modComments[el.dataset.p] = txt; else delete ev.modComments[el.dataset.p];
+          appendLog("Zerwas", "aktualisierte Kommentar zu " + el.dataset.p + ".");
           isEditingDraft = false; render(); saveRemote(); return;
         }
         if (isPastEvent(ev.date) && !unlocked) return;
         ev.entries[el.dataset.p] = ev.entries[el.dataset.p] || makeEmptyEntry();
-        ev.entries[el.dataset.p][el.dataset.k] = el.value.trim(); state.lastSeen[el.dataset.p] = new Date().toISOString();
+        var val = el.value.trim();
+        ev.entries[el.dataset.p][el.dataset.k] = val; state.lastSeen[el.dataset.p] = new Date().toISOString();
+        if (el.dataset.k === "field") appendLog(el.dataset.p, "wählte Feld: " + (val || "keins") + ".");
+        else if (el.dataset.k === "need") appendLog(el.dataset.p, "setzte Bedarf: " + (fmtNeedLabel(val) || "offen") + ".");
+        else if (el.dataset.k === "equip" && val) appendLog(el.dataset.p, "notierte Equipment: „" + val + "“.");
+        else if (el.dataset.k === "reason" && val) appendLog(el.dataset.p, "hinterlegte Grund: „" + val + "“.");
         if (el.dataset.k === "equip" || el.dataset.k === "reason") isEditingDraft = false;
         render(); saveRemote();
       });
@@ -1081,6 +1189,7 @@
         var d = document.getElementById("evDate").value, t = document.getElementById("evTitle").value.trim(), m = document.getElementById("evMode").value.trim() || "Paintball";
         if (!d || !t) return alert("Bitte Datum und Titel ausfüllen.");
         state.events.push({ id: "ev-" + Date.now(), date: d, title: t, mode: m, status: "red", entries: {}, modComments: {} });
+        appendLog(activePlayer, "legte Termin an: „" + t + "“ (" + fmtDate(d) + ").");
         document.getElementById("evTitle").value = ""; document.getElementById("evMode").value = ""; render(); saveRemote();
       });
       document.getElementById("exportJsonBtn").addEventListener("click", function () {
@@ -1101,6 +1210,7 @@
             state.lastSeen = parsed.lastSeen || {};
             state.visitCounts = normalizeVisitCounts(parsed.visitCounts);
             state.resetVisitEventIds = Array.isArray(parsed.resetVisitEventIds) ? parsed.resetVisitEventIds.slice() : [];
+            state.activityLog = Array.isArray(parsed.activityLog) ? parsed.activityLog.slice() : [];
             state.seasonStats = normalizeSeasonStats(parsed.seasonStats);
             state.events = parsed.events;
             pendingRemoteState = null; editingEventId = ""; collapsedMap = {}; render(); saveRemote(); alert("Backup wiederhergestellt.");
